@@ -1,0 +1,272 @@
+{
+	"AUTOGEN_COMMAND_LINE_LENGTH_MAX" : 32000,
+	"BUILD_DIR" : "C:/programing_file/EchoLlama/out/build/debug/third_party/whisper.cpp/ggml/src/ggml-cpu_autogen",
+	"CMAKE_BINARY_DIR" : "C:/programing_file/EchoLlama/out/build/debug",
+	"CMAKE_CURRENT_BINARY_DIR" : "C:/programing_file/EchoLlama/out/build/debug/third_party/whisper.cpp/ggml/src",
+	"CMAKE_CURRENT_SOURCE_DIR" : "C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src",
+	"CMAKE_EXECUTABLE" : "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe",
+	"CMAKE_LIST_FILES" : 
+	[
+		"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/CMakeLists.txt",
+		"C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CheckCXXCompilerFlag.cmake",
+		"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/cmake/common.cmake",
+		"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-version.h.in",
+		"C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindOpenMP.cmake",
+		"C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeParseImplicitLinkInfo.cmake",
+		"C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindPackageHandleStandardArgs.cmake",
+		"C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindPackageMessage.cmake",
+		"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/cmake/FindSIMD.cmake",
+		"C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CheckCSourceRuns.cmake",
+		"C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/Internal/CheckSourceRuns.cmake"
+	],
+	"CMAKE_SOURCE_DIR" : "C:/programing_file/EchoLlama",
+	"CROSS_CONFIG" : false,
+	"DEP_FILE" : "C:/programing_file/EchoLlama/out/build/debug/third_party/whisper.cpp/ggml/src/ggml-cpu_autogen/deps",
+	"DEP_FILE_RULE_NAME" : "ggml-cpu_autogen/timestamp",
+	"HEADERS" : 
+	[
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/amx/amx.h",
+			"MU",
+			"WEWZQFVLXD/moc_amx.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/amx/mmq.h",
+			"MU",
+			"WEWZQFVLXD/moc_mmq.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/binary-ops.h",
+			"MU",
+			"W6W25MJKVW/moc_binary-ops.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/common.h",
+			"MU",
+			"W6W25MJKVW/moc_common.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/ggml-cpu-impl.h",
+			"MU",
+			"W6W25MJKVW/moc_ggml-cpu-impl.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/hbm.h",
+			"MU",
+			"W6W25MJKVW/moc_hbm.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/ops.h",
+			"MU",
+			"W6W25MJKVW/moc_ops.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/quants.h",
+			"MU",
+			"W6W25MJKVW/moc_quants.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/repack.h",
+			"MU",
+			"W6W25MJKVW/moc_repack.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/simd-mappings.h",
+			"MU",
+			"W6W25MJKVW/moc_simd-mappings.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/tiled/tiled-kernel.h",
+			"MU",
+			"TFOASHOEQZ/moc_tiled-kernel.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/tiled/tiled.h",
+			"MU",
+			"TFOASHOEQZ/moc_tiled.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/traits.h",
+			"MU",
+			"W6W25MJKVW/moc_traits.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/unary-ops.h",
+			"MU",
+			"W6W25MJKVW/moc_unary-ops.cpp",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/vec.h",
+			"MU",
+			"W6W25MJKVW/moc_vec.cpp",
+			null
+		]
+	],
+	"HEADER_EXTENSIONS" : [ "h", "hh", "h++", "hm", "hpp", "hxx", "in", "txx" ],
+	"INCLUDE_DIR" : "C:/programing_file/EchoLlama/out/build/debug/third_party/whisper.cpp/ggml/src/ggml-cpu_autogen/include",
+	"MOC_COMPILATION_FILE" : "C:/programing_file/EchoLlama/out/build/debug/third_party/whisper.cpp/ggml/src/ggml-cpu_autogen/mocs_compilation.cpp",
+	"MOC_DEFINITIONS" : 
+	[
+		"GGML_AVX2",
+		"GGML_BACKEND_BUILD",
+		"GGML_BACKEND_SHARED",
+		"GGML_F16C",
+		"GGML_FMA",
+		"GGML_SCHED_MAX_COPIES=4",
+		"GGML_SHARED",
+		"GGML_USE_CPU_REPACK",
+		"GGML_USE_OPENMP",
+		"WIN32",
+		"_CRT_SECURE_NO_WARNINGS",
+		"_XOPEN_SOURCE=600",
+		"ggml_cpu_EXPORTS"
+	],
+	"MOC_DEPEND_FILTERS" : 
+	[
+		[
+			"Q_PLUGIN_METADATA",
+			"[\n][ \t]*Q_PLUGIN_METADATA[ \t]*\\([^\\)]*FILE[ \t]*\"([^\"]+)\""
+		]
+	],
+	"MOC_INCLUDES" : 
+	[
+		"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml",
+		"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src",
+		"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu",
+		"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/include"
+	],
+	"MOC_MACRO_NAMES" : 
+	[
+		"Q_OBJECT",
+		"Q_GADGET",
+		"Q_NAMESPACE",
+		"Q_NAMESPACE_EXPORT",
+		"Q_GADGET_EXPORT",
+		"Q_ENUM_NS"
+	],
+	"MOC_OPTIONS" : [],
+	"MOC_PATH_PREFIX" : false,
+	"MOC_PREDEFS_CMD" : [],
+	"MOC_PREDEFS_FILE" : "",
+	"MOC_RELAXED_MODE" : false,
+	"MOC_SKIP" : 
+	[
+		"C:/programing_file/EchoLlama/out/build/debug/third_party/whisper.cpp/ggml/src/ggml-base_autogen/mocs_compilation.cpp",
+		"C:/programing_file/EchoLlama/out/build/debug/third_party/whisper.cpp/ggml/src/ggml_autogen/mocs_compilation.cpp"
+	],
+	"MULTI_CONFIG" : false,
+	"PARALLEL" : 16,
+	"PARSE_CACHE_FILE" : "C:/programing_file/EchoLlama/out/build/debug/third_party/whisper.cpp/ggml/src/CMakeFiles/ggml-cpu_autogen.dir/ParseCache.txt",
+	"QT_MOC_EXECUTABLE" : "C:/Qt/6.7.3/msvc2019_64/bin/moc.exe",
+	"QT_UIC_EXECUTABLE" : "",
+	"QT_VERSION_MAJOR" : 6,
+	"QT_VERSION_MINOR" : 7,
+	"SETTINGS_FILE" : "C:/programing_file/EchoLlama/out/build/debug/third_party/whisper.cpp/ggml/src/CMakeFiles/ggml-cpu_autogen.dir/AutogenUsed.txt",
+	"SOURCES" : 
+	[
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/amx/amx.cpp",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/amx/mmq.cpp",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/arch/x86/quants.c",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/arch/x86/repack.cpp",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/binary-ops.cpp",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/ggml-cpu.c",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/ggml-cpu.cpp",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/hbm.cpp",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/ops.cpp",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/quants.c",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/repack.cpp",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/tiled/tiled-kernel.cpp",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/tiled/tiled.cpp",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/traits.cpp",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/unary-ops.cpp",
+			"MU",
+			null
+		],
+		[
+			"C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/vec.cpp",
+			"MU",
+			null
+		]
+	],
+	"UIC_OPTIONS" : [],
+	"UIC_SEARCH_PATHS" : [],
+	"UIC_SKIP" : 
+	[
+		"C:/programing_file/EchoLlama/out/build/debug/third_party/whisper.cpp/ggml/src/ggml-base_autogen/mocs_compilation.cpp",
+		"C:/programing_file/EchoLlama/out/build/debug/third_party/whisper.cpp/ggml/src/ggml_autogen/mocs_compilation.cpp"
+	],
+	"UIC_UI_FILES" : [],
+	"USE_BETTER_GRAPH" : false,
+	"VERBOSITY" : 0
+}

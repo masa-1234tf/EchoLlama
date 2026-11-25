@@ -1,0 +1,9 @@
+C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/CMakeFiles/EchoLlama.dir
+C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/CMakeFiles/edit_cache.dir
+C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/CMakeFiles/rebuild_cache.dir
+C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/CMakeFiles/list_install_components.dir
+C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/CMakeFiles/install.dir
+C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/CMakeFiles/install/local.dir
+C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/CMakeFiles/install/strip.dir
+C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/CMakeFiles/EchoLlama_autogen_timestamp_deps.dir
+C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/CMakeFiles/EchoLlama_autogen.dir

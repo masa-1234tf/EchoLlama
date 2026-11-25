@@ -1,0 +1,12 @@
+# ninja log v6
+239	2069	8165922506286657	CMakeFiles/EchoLlama.dir/main.cpp.obj	209dc21861f9a716
+105	234	8165922505845753	C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/EchoLlama_autogen/timestamp	74146468ccf16b9c
+105	234	8165922505845753	EchoLlama_autogen/mocs_compilation.cpp	74146468ccf16b9c
+15	105	8165922612604543	C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/CMakeFiles/cmake.verify_globs	82279a0e2acdc1a9
+105	234	8165922505845753	EchoLlama_autogen/timestamp	74146468ccf16b9c
+105	234	8165922505845753	C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/EchoLlama_autogen/mocs_compilation.cpp	74146468ccf16b9c
+236	291	8165922506255831	CMakeFiles/EchoLlama.dir/EchoLlama_autogen/mocs_compilation.cpp.obj	7216fd493a7e21b6
+2071	2305	8165922524614734	EchoLlama.exe	ebac7aeb41b8fe28
+105	777	8165922619093853	build.ninja	6bb56c1a3408bb14
+20	114	8165922620008247	C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/CMakeFiles/cmake.verify_globs	82279a0e2acdc1a9
+9	97	8165922786216463	C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug/CMakeFiles/cmake.verify_globs	82279a0e2acdc1a9

@@ -1,0 +1,373 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-Debug-2cca3c4d9245479951c3.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						18,
+						19
+					]
+				},
+				{
+					"build" : "third_party/whisper.cpp",
+					"childIndexes" : 
+					[
+						2,
+						5
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-third_party.whisper.cpp-Debug-7578544eef036898ca18.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.5"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 1,
+					"source" : "third_party/whisper.cpp"
+				},
+				{
+					"build" : "third_party/whisper.cpp/ggml",
+					"childIndexes" : 
+					[
+						3
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-third_party.whisper.cpp.ggml-Debug-bd5c7f77d94d68c98fc4.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 1,
+					"projectIndex" : 2,
+					"source" : "third_party/whisper.cpp/ggml"
+				},
+				{
+					"build" : "third_party/whisper.cpp/ggml/src",
+					"childIndexes" : 
+					[
+						4
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-third_party.whisper.cpp.ggml.src-Debug-bb20a41d407f6b29145e.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 2,
+					"projectIndex" : 2,
+					"source" : "third_party/whisper.cpp/ggml/src",
+					"targetIndexes" : 
+					[
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14
+					]
+				},
+				{
+					"build" : "third_party/whisper.cpp/ggml/src/ggml-cpu",
+					"jsonFile" : "directory-third_party.whisper.cpp.ggml.src.ggml-cpu-Debug-ae464339cbcb38b2ca1f.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.14"
+					},
+					"parentIndex" : 3,
+					"projectIndex" : 2,
+					"source" : "third_party/whisper.cpp/ggml/src/ggml-cpu"
+				},
+				{
+					"build" : "third_party/whisper.cpp/src",
+					"jsonFile" : "directory-third_party.whisper.cpp.src-Debug-985604baa8964265e895.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.5"
+					},
+					"parentIndex" : 1,
+					"projectIndex" : 1,
+					"source" : "third_party/whisper.cpp/src",
+					"targetIndexes" : 
+					[
+						15,
+						16,
+						17,
+						20,
+						21,
+						22
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"childIndexes" : 
+					[
+						1
+					],
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "EchoLlama",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						18,
+						19
+					]
+				},
+				{
+					"childIndexes" : 
+					[
+						2
+					],
+					"directoryIndexes" : 
+					[
+						1,
+						5
+					],
+					"name" : "whisper.cpp",
+					"parentIndex" : 0,
+					"targetIndexes" : 
+					[
+						15,
+						16,
+						17,
+						20,
+						21,
+						22
+					]
+				},
+				{
+					"directoryIndexes" : 
+					[
+						2,
+						3,
+						4
+					],
+					"name" : "ggml",
+					"parentIndex" : 1,
+					"targetIndexes" : 
+					[
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "EchoLlama::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-EchoLlama-Debug-510f37fb17292f60f4e3.json",
+					"name" : "EchoLlama",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "EchoLlama_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-EchoLlama_autogen-Debug-f4b9af2ef85a6fc9712e.json",
+					"name" : "EchoLlama_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "EchoLlama_autogen_timestamp_deps::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-EchoLlama_autogen_timestamp_deps-Debug-7d6d0e031c0102e43f77.json",
+					"name" : "EchoLlama_autogen_timestamp_deps",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "EchoLlama_lrelease::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-EchoLlama_lrelease-Debug-97293a5f71a3dd13a5e8.json",
+					"name" : "EchoLlama_lrelease",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "EchoLlama_lupdate::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-EchoLlama_lupdate-Debug-699d20d2629263a319a1.json",
+					"name" : "EchoLlama_lupdate",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "EchoLlama_other_files::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-EchoLlama_other_files-Debug-6503d0dc91e04063ce17.json",
+					"name" : "EchoLlama_other_files",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "ggml::@c41768f2b5c913c772b8",
+					"jsonFile" : "target-ggml-Debug-41af3206dc1826d5c103.json",
+					"name" : "ggml",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "ggml-base::@c41768f2b5c913c772b8",
+					"jsonFile" : "target-ggml-base-Debug-7d1ba4a027a55c22092b.json",
+					"name" : "ggml-base",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "ggml-base_autogen::@c41768f2b5c913c772b8",
+					"jsonFile" : "target-ggml-base_autogen-Debug-92ffac2cc74c9638d3bd.json",
+					"name" : "ggml-base_autogen",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "ggml-base_autogen_timestamp_deps::@c41768f2b5c913c772b8",
+					"jsonFile" : "target-ggml-base_autogen_timestamp_deps-Debug-ebba43a7f0e22d243307.json",
+					"name" : "ggml-base_autogen_timestamp_deps",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "ggml-cpu::@c41768f2b5c913c772b8",
+					"jsonFile" : "target-ggml-cpu-Debug-3602a92be9304242b05c.json",
+					"name" : "ggml-cpu",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "ggml-cpu_autogen::@c41768f2b5c913c772b8",
+					"jsonFile" : "target-ggml-cpu_autogen-Debug-6f23db38d5badf7c89f3.json",
+					"name" : "ggml-cpu_autogen",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "ggml-cpu_autogen_timestamp_deps::@c41768f2b5c913c772b8",
+					"jsonFile" : "target-ggml-cpu_autogen_timestamp_deps-Debug-a28b8da1404ec902a050.json",
+					"name" : "ggml-cpu_autogen_timestamp_deps",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "ggml_autogen::@c41768f2b5c913c772b8",
+					"jsonFile" : "target-ggml_autogen-Debug-52107c72235b2276e72d.json",
+					"name" : "ggml_autogen",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 3,
+					"id" : "ggml_autogen_timestamp_deps::@c41768f2b5c913c772b8",
+					"jsonFile" : "target-ggml_autogen_timestamp_deps-Debug-f0eda6f3ffe734210521.json",
+					"name" : "ggml_autogen_timestamp_deps",
+					"projectIndex" : 2
+				},
+				{
+					"directoryIndex" : 5,
+					"id" : "parakeet::@aff2e38b0d1f915335d8",
+					"jsonFile" : "target-parakeet-Debug-6cea79a61e42e195d6df.json",
+					"name" : "parakeet",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 5,
+					"id" : "parakeet_autogen::@aff2e38b0d1f915335d8",
+					"jsonFile" : "target-parakeet_autogen-Debug-8dcb8750867d164ddb69.json",
+					"name" : "parakeet_autogen",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 5,
+					"id" : "parakeet_autogen_timestamp_deps::@aff2e38b0d1f915335d8",
+					"jsonFile" : "target-parakeet_autogen_timestamp_deps-Debug-81b76e7c98233c86372d.json",
+					"name" : "parakeet_autogen_timestamp_deps",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "release_translations::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-release_translations-Debug-fd90aa71ec9a44b469ba.json",
+					"name" : "release_translations",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "update_translations::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-update_translations-Debug-1978929247e0bac1a2e9.json",
+					"name" : "update_translations",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 5,
+					"id" : "whisper::@aff2e38b0d1f915335d8",
+					"jsonFile" : "target-whisper-Debug-8ed3cc47f4ef6d728704.json",
+					"name" : "whisper",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 5,
+					"id" : "whisper_autogen::@aff2e38b0d1f915335d8",
+					"jsonFile" : "target-whisper_autogen-Debug-a7ee30af811647da39e6.json",
+					"name" : "whisper_autogen",
+					"projectIndex" : 1
+				},
+				{
+					"directoryIndex" : 5,
+					"id" : "whisper_autogen_timestamp_deps::@aff2e38b0d1f915335d8",
+					"jsonFile" : "target-whisper_autogen_timestamp_deps-Debug-c4dcf7837cf27d8defe4.json",
+					"name" : "whisper_autogen_timestamp_deps",
+					"projectIndex" : 1
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "C:/programing_file/EchoLlama/out/build/debug",
+		"source" : "C:/programing_file/EchoLlama"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 8
+	}
+}

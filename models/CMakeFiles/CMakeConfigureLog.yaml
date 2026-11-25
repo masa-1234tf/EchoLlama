@@ -1,0 +1,1033 @@
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineSystem.cmake:205 (message)"
+      - "CMakeLists.txt:3 (project)"
+    message: |
+      The system is: Windows - 10.0.26300 - AMD64
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCXXCompiler.cmake:126 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:3 (project)"
+    message: |
+      Compiling the CXX compiler identification source file "CMakeCXXCompilerId.cpp" succeeded.
+      Compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.36.32532/bin/Hostx64/x64/cl.exe 
+      Build flags: -DQT_QML_DEBUG
+      Id flags:  
+      
+      The output was:
+      0
+      Microsoft(R) C/C++ Optimizing Compiler Version 19.36.32548 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      CMakeCXXCompilerId.cpp
+      Microsoft (R) Incremental Linker Version 14.36.32548.0
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      /out:CMakeCXXCompilerId.exe 
+      CMakeCXXCompilerId.obj 
+      
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CMakeCXXCompilerId.exe"
+      
+      Compilation of the CXX compiler identification source "CMakeCXXCompilerId.cpp" produced "CMakeCXXCompilerId.obj"
+      
+      The CXX compiler identification is MSVC, found in:
+        C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/3.31.6-msvc6/CompilerIdCXX/CMakeCXXCompilerId.exe
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:1288 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:250 (CMAKE_DETERMINE_MSVC_SHOWINCLUDES_PREFIX)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCXXCompiler.cmake:126 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "CMakeLists.txt:3 (project)"
+    message: |
+      Detecting CXX compiler /showIncludes prefix:
+        main.c
+        メモ: インクルード ファイル:  C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\ShowIncludes\\foo.h
+        
+      Found prefix "メモ: インクルード ファイル:  "
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:74 (try_compile)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:3 (project)"
+    checks:
+      - "Detecting CXX compiler ABI info"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-qksmqp"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-qksmqp"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-DQT_QML_DEBUG"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_CXX_SCAN_FOR_MODULES: "OFF"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+    buildResult:
+      variable: "CMAKE_CXX_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-qksmqp'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_fed63
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP   -DQT_QML_DEBUG  /Zi /Ob0 /Od /RTC1 -MDd /showIncludes /FoCMakeFiles\\cmTC_fed63.dir\\CMakeCXXCompilerABI.cpp.obj /FdCMakeFiles\\cmTC_fed63.dir\\ /FS -c "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\share\\cmake-3.31\\Modules\\CMakeCXXCompilerABI.cpp"
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_fed63.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_fed63.dir\\CMakeCXXCompilerABI.cpp.obj  /out:cmTC_fed63.exe /implib:cmTC_fed63.lib /pdb:cmTC_fed63.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:218 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:3 (project)"
+    message: |
+      Parsed CXX implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(\\.[a-z]+)?|link\\.exe|lld-link(\\.exe)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(\\.[a-z]+)?|link\\.exe|lld-link(\\.exe)?))("|,| |$)]
+        linker tool for 'CXX': C:/PROGRA~1/MICROS~1/2022/COMMUN~1/VC/Tools/MSVC/1436~1.325/bin/Hostx64/x64/link.exe
+        implicit libs: []
+        implicit objs: []
+        implicit dirs: []
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/Internal/CMakeDetermineLinkerId.cmake:40 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:255 (cmake_determine_linker_id)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeTestCXXCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "CMakeLists.txt:3 (project)"
+    message: |
+      Running the CXX compiler's linker: "C:/PROGRA~1/MICROS~1/2022/COMMUN~1/VC/Tools/MSVC/1436~1.325/bin/Hostx64/x64/link.exe" "-v"
+      Microsoft (R) Incremental Linker Version 14.36.32548.0
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/Internal/CheckSourceCompiles.cmake:108 (try_compile)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CheckCXXSourceCompiles.cmake:58 (cmake_check_source_compiles)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindThreads.cmake:99 (CHECK_CXX_SOURCE_COMPILES)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindThreads.cmake:163 (_threads_check_libc)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:36 (find_dependency)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/Qt6Dependencies.cmake:27 (_qt_internal_find_third_party_dependencies)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/Qt6Config.cmake:124 (include)"
+      - "CMakeLists.txt:12 (find_package)"
+    checks:
+      - "Performing Test CMAKE_HAVE_LIBC_PTHREAD"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-37p9ie"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-37p9ie"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-DQT_QML_DEBUG"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "CMAKE_HAVE_LIBC_PTHREAD"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-37p9ie'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_15024
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP -DCMAKE_HAVE_LIBC_PTHREAD  -DQT_QML_DEBUG  /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd /showIncludes /FoCMakeFiles\\cmTC_15024.dir\\src.cxx.obj /FdCMakeFiles\\cmTC_15024.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-37p9ie\\src.cxx
+        FAILED: CMakeFiles/cmTC_15024.dir/src.cxx.obj 
+        C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP -DCMAKE_HAVE_LIBC_PTHREAD  -DQT_QML_DEBUG  /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd /showIncludes /FoCMakeFiles\\cmTC_15024.dir\\src.cxx.obj /FdCMakeFiles\\cmTC_15024.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-37p9ie\\src.cxx
+        C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-37p9ie\\src.cxx(1): fatal error C1083: include ファイルを開けません。'pthread.h':No such file or directory
+        ninja: build stopped: subcommand failed.
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CheckLibraryExists.cmake:78 (try_compile)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindThreads.cmake:112 (CHECK_LIBRARY_EXISTS)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindThreads.cmake:175 (_threads_check_lib)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:36 (find_dependency)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/Qt6Dependencies.cmake:27 (_qt_internal_find_third_party_dependencies)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/Qt6Config.cmake:124 (include)"
+      - "CMakeLists.txt:12 (find_package)"
+    checks:
+      - "Looking for pthread_create in pthreads"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-kjy828"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-kjy828"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-DQT_QML_DEBUG"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREADS_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-kjy828'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_d2a4b
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP   -DQT_QML_DEBUG -DCHECK_FUNCTION_EXISTS=pthread_create /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd /showIncludes /FoCMakeFiles\\cmTC_d2a4b.dir\\CheckFunctionExists.cxx.obj /FdCMakeFiles\\cmTC_d2a4b.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-kjy828\\CheckFunctionExists.cxx
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_d2a4b.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_d2a4b.dir\\CheckFunctionExists.cxx.obj  /out:cmTC_d2a4b.exe /implib:cmTC_d2a4b.lib /pdb:cmTC_d2a4b.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  pthreads.lib  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        FAILED: cmTC_d2a4b.exe 
+        C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_d2a4b.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_d2a4b.dir\\CheckFunctionExists.cxx.obj  /out:cmTC_d2a4b.exe /implib:cmTC_d2a4b.lib /pdb:cmTC_d2a4b.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  pthreads.lib  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        LINK Pass 1: command "C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_d2a4b.dir\\CheckFunctionExists.cxx.obj /out:cmTC_d2a4b.exe /implib:cmTC_d2a4b.lib /pdb:cmTC_d2a4b.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console pthreads.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_d2a4b.dir/intermediate.manifest CMakeFiles\\cmTC_d2a4b.dir/manifest.res" failed (exit code 1104) with the following output:
+        LINK : fatal error LNK1104: ファイル 'pthreads.lib' を開くことができません。\x0d
+        ninja: build stopped: subcommand failed.
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CheckLibraryExists.cmake:78 (try_compile)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindThreads.cmake:112 (CHECK_LIBRARY_EXISTS)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindThreads.cmake:176 (_threads_check_lib)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:36 (find_dependency)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/Qt6Dependencies.cmake:27 (_qt_internal_find_third_party_dependencies)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/Qt6Config.cmake:124 (include)"
+      - "CMakeLists.txt:12 (find_package)"
+    checks:
+      - "Looking for pthread_create in pthread"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-y5uyw0"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-y5uyw0"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-DQT_QML_DEBUG"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "CMAKE_HAVE_PTHREAD_CREATE"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-y5uyw0'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_c756e
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP   -DQT_QML_DEBUG -DCHECK_FUNCTION_EXISTS=pthread_create /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd /showIncludes /FoCMakeFiles\\cmTC_c756e.dir\\CheckFunctionExists.cxx.obj /FdCMakeFiles\\cmTC_c756e.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-y5uyw0\\CheckFunctionExists.cxx
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_c756e.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_c756e.dir\\CheckFunctionExists.cxx.obj  /out:cmTC_c756e.exe /implib:cmTC_c756e.lib /pdb:cmTC_c756e.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  pthread.lib  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        FAILED: cmTC_c756e.exe 
+        C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_c756e.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_c756e.dir\\CheckFunctionExists.cxx.obj  /out:cmTC_c756e.exe /implib:cmTC_c756e.lib /pdb:cmTC_c756e.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  pthread.lib  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        LINK Pass 1: command "C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_c756e.dir\\CheckFunctionExists.cxx.obj /out:cmTC_c756e.exe /implib:cmTC_c756e.lib /pdb:cmTC_c756e.pdb /version:0.0 /machine:x64 /debug /INCREMENTAL /subsystem:console pthread.lib kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib /MANIFEST /MANIFESTFILE:CMakeFiles\\cmTC_c756e.dir/intermediate.manifest CMakeFiles\\cmTC_c756e.dir/manifest.res" failed (exit code 1104) with the following output:
+        LINK : fatal error LNK1104: ファイル 'pthread.lib' を開くことができません。\x0d
+        ninja: build stopped: subcommand failed.
+        
+      exitCode: 1
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/Internal/CheckSourceCompiles.cmake:108 (try_compile)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CheckCXXSourceCompiles.cmake:58 (cmake_check_source_compiles)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/FindWrapAtomic.cmake:36 (check_cxx_source_compiles)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeFindDependencyMacro.cmake:76 (find_package)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/QtPublicDependencyHelpers.cmake:36 (find_dependency)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6Core/Qt6CoreDependencies.cmake:33 (_qt_internal_find_third_party_dependencies)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6Core/Qt6CoreConfig.cmake:45 (include)"
+      - "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/Qt6Config.cmake:169 (find_package)"
+      - "CMakeLists.txt:13 (find_package)"
+    checks:
+      - "Performing Test HAVE_STDATOMIC"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-r4192t"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-r4192t"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-DQT_QML_DEBUG"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "HAVE_STDATOMIC"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-r4192t'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_33fb6
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP -DHAVE_STDATOMIC  -DQT_QML_DEBUG  /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd /showIncludes /FoCMakeFiles\\cmTC_33fb6.dir\\src.cxx.obj /FdCMakeFiles\\cmTC_33fb6.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-r4192t\\src.cxx
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_33fb6.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_33fb6.dir\\src.cxx.obj  /out:cmTC_33fb6.exe /implib:cmTC_33fb6.lib /pdb:cmTC_33fb6.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        
+      exitCode: 0
+...
+
+---
+events:
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:17 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:64 (__determine_compiler_id_test)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCCompiler.cmake:123 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "third_party/whisper.cpp/CMakeLists.txt:2 (project)"
+    message: |
+      Compiling the C compiler identification source file "CMakeCCompilerId.c" succeeded.
+      Compiler: C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Tools/MSVC/14.36.32532/bin/Hostx64/x64/cl.exe 
+      Build flags: 
+      Id flags:  
+      
+      The output was:
+      0
+      Microsoft(R) C/C++ Optimizing Compiler Version 19.36.32548 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      CMakeCCompilerId.c
+      Microsoft (R) Incremental Linker Version 14.36.32548.0
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      /out:CMakeCCompilerId.exe 
+      CMakeCCompilerId.obj 
+      
+      
+      Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "CMakeCCompilerId.exe"
+      
+      Compilation of the C compiler identification source "CMakeCCompilerId.c" produced "CMakeCCompilerId.obj"
+      
+      The C compiler identification is MSVC, found in:
+        C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/3.31.6-msvc6/CompilerIdC/CMakeCCompilerId.exe
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:1288 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:250 (CMAKE_DETERMINE_MSVC_SHOWINCLUDES_PREFIX)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCCompiler.cmake:123 (CMAKE_DETERMINE_COMPILER_ID)"
+      - "third_party/whisper.cpp/CMakeLists.txt:2 (project)"
+    message: |
+      Detecting C compiler /showIncludes prefix:
+        main.c
+        メモ: インクルード ファイル:  C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\ShowIncludes\\foo.h
+        
+      Found prefix "メモ: インクルード ファイル:  "
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:74 (try_compile)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "third_party/whisper.cpp/CMakeLists.txt:2 (project)"
+    checks:
+      - "Detecting C compiler ABI info"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-ni8ahe"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-ni8ahe"
+    cmakeVariables:
+      CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin"
+    buildResult:
+      variable: "CMAKE_C_ABI_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-ni8ahe'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_eaec9
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo   /DWIN32 /D_WINDOWS  /Zi /Ob0 /Od /RTC1 -MDd /showIncludes /FoCMakeFiles\\cmTC_eaec9.dir\\CMakeCCompilerABI.c.obj /FdCMakeFiles\\cmTC_eaec9.dir\\ /FS -c "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\share\\cmake-3.31\\Modules\\CMakeCCompilerABI.c"
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_eaec9.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_eaec9.dir\\CMakeCCompilerABI.c.obj  /out:cmTC_eaec9.exe /implib:cmTC_eaec9.lib /pdb:cmTC_eaec9.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        
+      exitCode: 0
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:218 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "third_party/whisper.cpp/CMakeLists.txt:2 (project)"
+    message: |
+      Parsed C implicit link information:
+        link line regex: [^( *|.*[/\\])(ld[0-9]*(\\.[a-z]+)?|link\\.exe|lld-link(\\.exe)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
+        linker tool regex: [^[ 	]*(->|")?[ 	]*(([^"]*[/\\])?(ld[0-9]*(\\.[a-z]+)?|link\\.exe|lld-link(\\.exe)?))("|,| |$)]
+        linker tool for 'C': C:/PROGRA~1/MICROS~1/2022/COMMUN~1/VC/Tools/MSVC/1436~1.325/bin/Hostx64/x64/link.exe
+        implicit libs: []
+        implicit objs: []
+        implicit dirs: []
+        implicit fwks: []
+      
+      
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/Internal/CMakeDetermineLinkerId.cmake:40 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerABI.cmake:255 (cmake_determine_linker_id)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeTestCCompiler.cmake:26 (CMAKE_DETERMINE_COMPILER_ABI)"
+      - "third_party/whisper.cpp/CMakeLists.txt:2 (project)"
+    message: |
+      Running the C compiler's linker: "C:/PROGRA~1/MICROS~1/2022/COMMUN~1/VC/Tools/MSVC/1436~1.325/bin/Hostx64/x64/link.exe" "-v"
+      Microsoft (R) Incremental Linker Version 14.36.32548.0
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:1250 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineASMCompiler.cmake:135 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "third_party/whisper.cpp/ggml/CMakeLists.txt:3 (project)"
+    message: |
+      Checking whether the ASM compiler is GNU using "--version" did not match "(GNU assembler)|(GCC)|(Free Software Foundation)":
+      Microsoft(R) C/C++ Optimizing Compiler Version 19.36.32548 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      cl : コマンド ライン warning D9002 : 不明なオプション '--version' を無視します。
+      cl : コマンド ライン error D8003 : ソース ファイル名がありません
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:1250 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineASMCompiler.cmake:135 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "third_party/whisper.cpp/ggml/CMakeLists.txt:3 (project)"
+    message: |
+      Checking whether the ASM compiler is AppleClang using "--version" did not match "(Apple (clang|LLVM) version)":
+      Microsoft(R) C/C++ Optimizing Compiler Version 19.36.32548 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      cl : コマンド ライン warning D9002 : 不明なオプション '--version' を無視します。
+      cl : コマンド ライン error D8003 : ソース ファイル名がありません
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:1250 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineASMCompiler.cmake:135 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "third_party/whisper.cpp/ggml/CMakeLists.txt:3 (project)"
+    message: |
+      Checking whether the ASM compiler is Clang using "--version" did not match "(clang version)":
+      Microsoft(R) C/C++ Optimizing Compiler Version 19.36.32548 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      cl : コマンド ライン warning D9002 : 不明なオプション '--version' を無視します。
+      cl : コマンド ライン error D8003 : ソース ファイル名がありません
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:1250 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineASMCompiler.cmake:135 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "third_party/whisper.cpp/ggml/CMakeLists.txt:3 (project)"
+    message: |
+      Checking whether the ASM compiler is ARMClang using "--version" did not match "armclang":
+      Microsoft(R) C/C++ Optimizing Compiler Version 19.36.32548 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      cl : コマンド ライン warning D9002 : 不明なオプション '--version' を無視します。
+      cl : コマンド ライン error D8003 : ソース ファイル名がありません
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:1250 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineASMCompiler.cmake:135 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "third_party/whisper.cpp/ggml/CMakeLists.txt:3 (project)"
+    message: |
+      Checking whether the ASM compiler is OrangeC using "--version" did not match "occ \\(OrangeC\\) Version":
+      Microsoft(R) C/C++ Optimizing Compiler Version 19.36.32548 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      cl : コマンド ライン warning D9002 : 不明なオプション '--version' を無視します。
+      cl : コマンド ライン error D8003 : ソース ファイル名がありません
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:1250 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineASMCompiler.cmake:135 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "third_party/whisper.cpp/ggml/CMakeLists.txt:3 (project)"
+    message: |
+      Checking whether the ASM compiler is HP using "-V" did not match "HP C":
+      Microsoft(R) C/C++ Optimizing Compiler Version 19.36.32548 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      cl : コマンド ライン error D8004 : '/V' には引数が必要です
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:1250 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineASMCompiler.cmake:135 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "third_party/whisper.cpp/ggml/CMakeLists.txt:3 (project)"
+    message: |
+      Checking whether the ASM compiler is Intel using "--version" did not match "(ICC)":
+      Microsoft(R) C/C++ Optimizing Compiler Version 19.36.32548 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      cl : コマンド ライン warning D9002 : 不明なオプション '--version' を無視します。
+      cl : コマンド ライン error D8003 : ソース ファイル名がありません
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:1250 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineASMCompiler.cmake:135 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "third_party/whisper.cpp/ggml/CMakeLists.txt:3 (project)"
+    message: |
+      Checking whether the ASM compiler is IntelLLVM using "--version" did not match "(Intel[^
+      ]+oneAPI)":
+      Microsoft(R) C/C++ Optimizing Compiler Version 19.36.32548 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      cl : コマンド ライン warning D9002 : 不明なオプション '--version' を無視します。
+      cl : コマンド ライン error D8003 : ソース ファイル名がありません
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:1250 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineASMCompiler.cmake:135 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "third_party/whisper.cpp/ggml/CMakeLists.txt:3 (project)"
+    message: |
+      Checking whether the ASM compiler is SunPro using "-V" did not match "Sun C":
+      Microsoft(R) C/C++ Optimizing Compiler Version 19.36.32548 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      cl : コマンド ライン error D8004 : '/V' には引数が必要です
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:1250 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineASMCompiler.cmake:135 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "third_party/whisper.cpp/ggml/CMakeLists.txt:3 (project)"
+    message: |
+      Checking whether the ASM compiler is XL using "-qversion" did not match "XL C":
+      Microsoft(R) C/C++ Optimizing Compiler Version 19.36.32548 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+      cl : コマンド ライン warning D9002 : 不明なオプション '-qversion' を無視します。
+      cl : コマンド ライン error D8003 : ソース ファイル名がありません
+  -
+    kind: "message-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineCompilerId.cmake:1237 (message)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeDetermineASMCompiler.cmake:135 (CMAKE_DETERMINE_COMPILER_ID_VENDOR)"
+      - "third_party/whisper.cpp/ggml/CMakeLists.txt:3 (project)"
+    message: |
+      Checking whether the ASM compiler is MSVC using "-?" matched "Microsoft":
+      Microsoft(R) C/C++ Optimizing Compiler Version 19.36.32548 for x64
+      Copyright (C) Microsoft Corporation.  All rights reserved.
+      
+                               C/C++ COMPILER OPTIONS
+      
+      
+                                    -最適化-
+      
+      /O1 最大限の最適化 (スペースを優先)     /O2 最大限の最適化 (速度を優先)
+      /Ob<n> インライン展開 (既定値 n=0)      /Od 最適化を無効にする (既定)
+      /Og グローバルな最適化を有効にする      /Oi[-] 組み込み関数を有効にする
+      /Os コード スペースを優先する           /Ot コードのスピードを優先する
+      /Ox 最適化 (速度を優先)                 
+      /favor:<blend|AMD64|INTEL64|ATOM> 最適化するプロセッサを、次から 1 つ選択する:
+          blend - いくつかの異なる x64 プロセッサ用の最適化の組み合わせ
+          AMD64 - 64 ビット AMD プロセッサ                                 
+          INTEL64: Intel(R)64 アーキテクチャ プロセッサ                  
+          ATOM - Intel(R) Atom(TM) プロセッサ                           
+      
+                                   -コード生成-
+      
+      /Gu[-] は、個別の関数に個別のアドレスが含まれるようにします
+      /Gw[-] リンカー用の個別のグローバル変数 
+      /GF 読み取り専用の文字列プールを有効にする
+      /Gm[-] 最小リビルドを有効にする         /Gy[-] リンカーの別の機能
+      /GS[-] セキュリティ チェックを有効にする/GR[-] C++ RTTI を有効にする
+      /GX[-] C++ EH を有効にする (/EHsc と同様)
+      /guard:cf[-] は CFG (Control Flow Guard) を有効にします
+      /guard:ehcont[-] EH 継続メタデータ (CET) を有効にする
+      /EHs C++ EH を有効にする (SEH 例外なし) /EHa C++ EH を有効にする (SEH 例外あり)
+      /EHc extern "C" は既定の nothrow になる 
+      /EHr 常に noexcept ランタイム終了チェックを生成する
+      /fp:<contract|except[-]|fast|precise|strict> 浮動小数点モデルの選択:
+          contract - コードを生成するときに浮動小数点の短縮形を検討する
+          except[-] - コードの生成中に浮動小数点の例外を考慮します
+          fast - "fast" 浮動小数点モデルです。結果の予測が困難になります
+          precise - "precise" 浮動小数点モデルです。結果は予測可能です
+          strict - "strict" 浮動小数点モデルです (/fp:except を暗示)
+      /fp:except を指定しても /Qfast_transcendentals を指定するとインライン FP 組み込みが生成されます
+      /Qspectre[-] CVE 2017-5753 に対する軽減策を有効にする
+      /Qpar[-] 並列コード生成を有効にする     
+      /Qpar-report:1 自動並行化診断。並行化されたループを示します
+      /Qpar-report:2 自動並行化診断。並行化されていないループを示します
+      /Qvec-report:1 自動ベクトル化診断。ベクトル化されたループを示します
+      /Qvec-report:2 自動ベクトル化診断。ベクトル化されていないループを示します
+      /GL[-] リンク時のコード生成を有効にする 
+      /volatile:<iso|ms> 揮発性モデルを選択します:
+          iso - 揮発性アクセスで取得/解除セマンティクスは保証されません
+          ms  - 揮発性アクセスで取得/解除セマンティクスは保証されます
+      /GA Windows アプリケーション用の最適化を行う
+      /Ge すべての関数にスタック チェックを強制する
+      /Gs[num] スタック チェックの呼び出しを制御する
+      /Gh _penter 関数呼び出しを有効にする    /GH _pexit 関数呼び出しを有効にする
+      /GT ファイバー セーフの TLS アクセスを生成する
+      /RTC1 高速チェックを有効にする (/RTCsu) /RTCc 小さい型のチェックに変換する
+      /RTCs スタック フレーム ランタイム チェック
+      /RTCu 初期化されていないローカル変数のチェック
+      /clr[:option] 次のオプションが指定される場合、共通言語ランタイム用にコンパイルする:
+          pure : ネイティブな実行可能コードではなく、IL のみの出力ファイルを作成する
+          safe : IL のみの検証可能な出力ファイルを作成する
+          netcore : .NET Core ランタイムを対象とするアセンブリを生成する
+          noAssembly : アセンブリを生成しない 
+          nostdlib : アセンブリを検索するときにシステムの .NET Framework ディレクトリを無視する
+          nostdimport : 必要なアセンブリを暗黙的にインポートしない
+          initialAppDomain : Visual C++ 2002 の最初の AppDomain 動作を有効にする
+          implicitKeepAlive- : turn off implicit emission of System::GC::KeepAlive(this)
+      /fsanitize=address は Address Sanitizer の CodeGen を有効化します
+      /homeparams レジスタ内で渡されたパラメーターを強制的にスタックに書き込む
+      /GZ スタック チェックを有効にする (/RTCs)
+      /Gv __vectorcall の呼び出し規約         
+      /arch:<AVX|AVX2|AVX512> CPU アーキテクチャの最低要件。以下のいずれか:
+         AVX - AVX 対応の CPU で使用できる命令を使用可能にする
+         AVX2 - AVX2 対応の CPU で使用できる命令を使用可能にする
+         AVX512 - AVX-512 対応の CPU で使用できる命令を使用可能にする
+      /QIntel-jcc-erratum Intel JCC erratum に対する軽減策を有効にする
+      /Qspectre-load メモリを読み込むすべての命令に対して、Spectre 軽減策を有効にします
+      /Qspectre-load-cf メモリを読み込むすべての制御フロー命令に対して、Spectre 軽減策を有効にします
+      /Qspectre-jmp[-] 無条件ジャンプ命令の Spectre 軽減策を有効にする
+      /fpcvt:<IA|BC> FP から符号なし整数への変換の互換性
+         IA - VCVTTSD2USI 命令と互換性のある結果
+         BC - VS2017 以前のコンパイラと互換性のある結果
+      
+                                    -出力ファイル-
+      
+      /Fa[file] アセンブリ リスティング ファイルに名前を付けます
+      /FA[scu] アセンブリ リストを設定する    /Fd[file] .PDB ファイル名を指定する
+      /Fe<file> .EXE ファイルに名前を付けます 
+      /Fm[file] マップ ファイルに名前を付けます
+      /Fo<file> オブジェクト ファイルに名前を付けます
+      /Fp<file> プリコンパイル済みヘッダー ファイル名を指定する
+      /Fr[file] ソース ブラウザー ファイル名を指定する
+      /FR[file] .SBR 拡張ファイルを指定する   
+      /Fi[file] 前処理されたファイルに名前を付けます
+      /Fd: <file> .PDB ファイル名を指定する   /Fe: <file> 実行可能ファイル名を指定する
+      /Fm: <file> マップ ファイル名を指定する 
+      /Fo: <file> オブジェクト ファイル名を指定する
+      /Fp: <file> .PCH ファイル名を指定する   /FR: <file> .SBR 拡張ファイルを指定する
+      /Fi: <file> 前処理されたファイル名を指定する
+      /Ft<dir> #import 用に生成されたヘッダー ファイルの場所
+      /doc[file] XML ドキュメント コメントを処理し、.xdc ファイルの名前を指定する
+      
+                                    -プリプロセッサ-
+      
+      /AI<dir> アセンブリ検索パスに追加する   
+      /FU<file> アセンブリやモジュールを強制的に追加する 
+      /C コメントを削除しない                 /D<name>{=|#}<text> マクロを定義します
+      /E stdout に前処理する                  /EP stdout に前処理します。#line なし
+      /P ファイルに前処理します               /Fx 挿入コードをファイルにマージする
+      /FI<file> 必ず使用されるインクルード ファイル名を指定する
+      /U<name> 定義済みのマクロを削除します   /u 定義済みのマクロをすべて削除します
+      /I<dir> インクルード検索パスに追加します/X "standard places" を無視する
+      /PH 前処理時に #pragma file_hash を生成します
+      /PD すべてのマクロ定義を出力する        
+      
+                                      -言語-
+      
+      /std:<c++14|c++17|c++20|c++latest> C++ 標準バージョン
+          c++14 – ISO/IEC 14882:2014 (既定)
+          c++17 – ISO/IEC 14882:2017
+          c++20 - ISO/IEC 14882:2020
+          c++latest – 標準の最終草案 (機能セットは変更される可能性があります)
+      /permissive[-] 非準拠のコードの一部をコンパイルできるようにします (機能セットは変更される可能性があります) (既定ではオン)
+      /Ze 拡張子を有効にします (既定)         /Za 拡張子を無効にします
+      /ZW WinRT 言語拡張を有効にします        /Zs 構文チェックのみ
+      /Zc:arg1[,arg2] C++ 言語準拠です。使用できる引数:
+        forScope[-]           スコープ規則に標準 C++ を適用します
+        wchar_t[-]            wchar_t はネイティブ型であって、typedef ではありません
+        auto[-]               新しい標準 C++ の解釈を auto に適用します
+        trigraphs[-]          トライグラフを有効にします (既定ではオフ)
+        rvalueCast[-]         標準 C++ の明示的な型変換規則を適用します
+        strictStrings[-]      文字列リテラルから [char|wchar_t]*
+                              への変換を無効にします (既定ではオフ)
+        implicitNoexcept[-]   必須関数に対する暗黙的な noexcept を有効にします
+        threadSafeInit[-]     スレッドセーフであるローカルの静的な初期化を有効にします
+        inline[-]             参照されない関数またはデータが COMDAT である場合や、
+                              内部のリンケージのみを持つ場合に、この関数またはデータを削除します (既定ではオフ)
+        sizedDealloc[-]       C++14 グローバル サイズの割り当て
+                              解除関数を有効にします (既定ではオン)
+        throwingNew[-]        失敗時に演算子 new のスローを想定します (既定ではオフ)
+        referenceBinding[-]   一時値は非定数の
+                              左辺値の参照にはバインドされません (既定ではオフ)
+        twoPhase-             2 フェーズの名前参照を無効にします
+        ternary[-]            C++ 11 ルールを条件演算子に適用します (既定ではオフ)
+        noexceptTypes[-]      C ++17 noexcept ルールを適用します (既定では C++17 以降でオン)
+        alignedNew[-]         動的に割り当てられたオブジェクトの C++17 の配置を有効にします (既定ではオン)
+        hiddenFriend[-]       標準 C++ 非表示のフレンド規則を適用します (/permissive- で指定)
+        externC[-]            標準 C++ 規則を 'extern "C"' 関数に適用します (/permissive- で指定)
+        lambda[-]             新しいラムダ プロセッサを使用してラムダ サポートを強化します (既定で無効)
+        tlsGuards[-]          TLS 変数の初期化のランタイム チェックを生成します (既定ではオン)
+        zeroSizeArrayNew[-]   メンバー new または delete をサイズが 0 の配列のオブジェクトに対して呼び出します (既定ではオン)
+        static_assert[-]      'static_assert' の厳密な処理 (/permissive- によって暗黙的に指定)
+        gotoScope[-]          は変数の初期化を超えることはできません (/permissive- によって暗黙的に指定)
+        templateScope[-]      標準 C++ テンプレート パラメーター シャドウ処理ルールを適用する
+      enumTypes[-] 標準 C++ の基になる列挙型を有効にする (既定ではオフ)
+        checkGwOdr[-]         標準 C++ の 1 つの定義ルール違反を強制する
+                              /Gw が有効になっている場合 (既定ではオフ)
+        C で __STDC__              を 1 に定義__STDC__
+      /await 再開可能な関数の拡張機能を有効にする
+      /await:strict enable: 標準 C++ 20 コルーチンサポートを以前の言語バージョンで有効にする
+      /constexpr:depth<N>     constexpr 評価の再帰の深さ限度 (既定: 512)
+      /constexpr:backtrace<N> 診断での N constexpr 評価を示します (既定: 10)
+      /constexpr:steps<N>     N ステップ後に constexpr 評価を終了します (既定: 100000)
+      /Zi デバッグ情報を有効にします          /Z7 前の形式のデバッグ情報を有効にします
+      /Zo[-] 最適化されたコードのより詳細なデバッグ情報を生成します (既定ではオン)
+      /ZH: [MD5 |SHA1 |SHA_256] デバッグ情報でファイルのチェックサムを計算するためのハッシュ アルゴリズム (既定値: SHA_256)
+      /Zp[n] 構造体を n バイト境界でパックします
+      /Zl .OBJ で既定のライブラリ名を省略します
+      /vd{0|1|2} vtordisp の無効化/有効化     /vm<x> メンバーへのポインターの種類
+      /std:<c11|c17> C 標準バージョン
+          c11 - ISO/IEC 9899:2011
+          c17 - ISO/IEC 9899:2018
+      /ZI エディット コンティニュのデバッグ情報を有効にする
+      /openmp OpenMP 2.0 言語拡張を有効にする 
+      /openmp:experimental では、OpenMP 2.0 言語拡張機能が使用可能になり、OpenMP 3.0+ 言語拡張機能が選択されます
+      LLVM ランタイムが使用されている /openmp:llvm OpenMP 言語拡張
+      
+                                    -その他-
+      
+      @<file> オプション応答ファイル          
+      /?, /help このヘルプ メッセージを出力します
+      /bigobj 拡張オブジェクトの形式を生成する/c コンパイルのみ。リンクなし
+      /errorReport:非推奨のオプション。内部コンパイラ エラーを Microsoft に報告する
+          none - レポートを送信しない                
+          prompt - レポートをすぐに送信するためにメッセージを表示する
+          queue - 次の管理者ログイン時に、レポートを送信するためのメッセージを表示する (既定)
+          send - レポートを自動的に送信する         
+      /FC 診断で完全パス名を使用する          /H<num> 最大の外部名の長さ
+      /J 文字型を既定で unsigned にする       
+      /MP[n] はコンパイル時に最大で 'n' 個のプロセスが使用されます
+      /nologo 著作権メッセージを表示しません  
+      /showIncludes インクルード ファイル名を表示する
+      /Tc<source file> ファイルを .c としてコンパイルする
+      /Tp<source file> ファイルを .cpp としてコンパイルする
+      /TC すべてのファイルを .c としてコンパイルする
+      /TP すべてのファイルを .cpp としてコンパイルする
+      /V<string> バージョン文字列を設定します /Yc[file] .PCH ファイルを作成する
+      /Yd デバッグ情報をすべての .OBJ に保存する
+      /Yl[sym] デバッグ ライブラリで使用する .PCH 参照を投入する
+      /Yu[file] .PCH ファイルを使用する       /Y- PCH オプションをすべて無効にする
+      /Zm<n> 最大メモリの割り当て (既定の %)  /FS 強制的に MSPDBSRV.EXE を使用する
+      /source-charset:<iana-name>|.nnnn は、ソース文字セットを設定します
+      /execution-charset:<iana-name>|.nnnn は、実行文字セットを設定します
+      /utf-8 は、ソースおよび実行文字セットを UTF-8 に設定します
+      /validate-charset[-] では、有効な文字に対してのみ UTF-8 ファイルが検証されます
+      /fastfail[-] は、fast-fail モードを有効にします
+      /JMC[-] は、ネイティブの「マイ コードのみ」を有効にします
+      /presetPadding[-] スタック ベースのクラス型のパディングをゼロに初期化する
+      /volatileMetadata [-] は、揮発性メモリアクセスでメタデータを生成します
+      ソース リンク情報を含む /sourcelink [file] ファイル
+      
+                                      -リンク-
+      
+      /LD .DLL を作成する                     /LDd .DLL デバッグ ライブラリを作成する
+      /LN .netmodule を作成する               /F<num> スタック サイズを設定する
+      /link [リンカー オプションとライブラリ] /MD MSVCRT.LIB でリンクする
+      /MT LIBCMT.LIB でリンクする             
+      /MDd MSVCRTD.LIB デバッグ ライブラリでリンクする
+      /MTd LIBCMTd.LIB デバッグ ライブラリでリンクする
+      
+                                    -Code Analysis-
+      
+      /analyze[-] ネイティブの分析を有効にする
+      /analyze:quiet[-] コンソールに警告を表示しない
+      /analyze:log<name> ファイルに警告を記録する
+      /analyze:autolog ログの記録先: *.pftlog 
+      /analyze:autolog:ext<ext> *.<ext> にログを記録する
+      /analyze:autolog- ログ ファイルなし     /analyze:WX- 致命的でない警告
+      /analyze:stacksize<num> スタック フレームの最大サイズ
+      /analyze:max_paths<num> パスの最大数    /analyze:only 分析のみ、コード生成なし
+      
+                                    -診断-
+      
+      /diagnostics:<引数,...> 診断メッセージの形式を制御します:
+                   classic - 以前の形式を保持します
+                   column[-] - 列情報を出力します
+                   caret[-] - 列および指定したソース行を出力します
+      /Wall 警告をすべて有効にする            /w   警告をすべて無効にします
+      /W<n> 警告レベルを設定する (既定 n=1)   
+      /Wv:xx[.yy[.zzzzz]] はバージョン xx.yy.zzzzz 以降に導入された警告を無効にします
+      /WX 警告をエラーとして扱います          /WL 1 行診断を有効にします
+      /wd<n> 警告 n を無効にします            /we<n> 警告 n をエラーとして扱う
+      /wo<n> 警告 n を 1 回だけ表示します     
+      /w<l><n> n の警告レベルを 1 ～ 4 に設定します
+      /external:I <path>      – 外部ヘッダーの場所
+      /external:env:<変数>     – 外部ヘッダーの場所が含まれる環境変数
+      /external:anglebrackets – <> に含まれているヘッダーすべてを外部ヘッダーとして処理します
+      /external:W<数字>          – 外部ヘッダーの警告レベル
+      /external:templates[-]  – テンプレート インスタンス化チェーンにおける警告レベルを評価します
+      /sdl 追加のセキュリティ機能と警告を有効にする
+      /options:strict 認識されないコンパイラオプションはエラーです
+      
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindOpenMP.cmake:252 (try_compile)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindOpenMP.cmake:522 (_OPENMP_GET_FLAGS)"
+      - "third_party/whisper.cpp/ggml/src/CMakeLists.txt:340 (find_package)"
+    description: "Detecting C OpenMP compiler info"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-s8drft"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-s8drft"
+    cmakeVariables:
+      CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS"
+      CMAKE_C_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/programing_file/EchoLlama/third_party/whisper.cpp/cmake/;C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/cmake/"
+    buildResult:
+      variable: "OpenMP_COMPILE_RESULT_C_openmp"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-s8drft'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_bf999
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo   /DWIN32 /D_WINDOWS -openmp /Zi /Ob0 /Od /RTC1 -std:c11 -MDd /showIncludes /FoCMakeFiles\\cmTC_bf999.dir\\OpenMPTryFlag.c.obj /FdCMakeFiles\\cmTC_bf999.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-s8drft\\OpenMPTryFlag.c
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_bf999.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_bf999.dir\\OpenMPTryFlag.c.obj  /out:cmTC_bf999.exe /implib:cmTC_bf999.lib /pdb:cmTC_bf999.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindOpenMP.cmake:252 (try_compile)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindOpenMP.cmake:522 (_OPENMP_GET_FLAGS)"
+      - "third_party/whisper.cpp/ggml/src/CMakeLists.txt:340 (find_package)"
+    description: "Detecting CXX OpenMP compiler info"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-ewe8l3"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-ewe8l3"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-DQT_QML_DEBUG"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/programing_file/EchoLlama/third_party/whisper.cpp/cmake/;C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/cmake/"
+    buildResult:
+      variable: "OpenMP_COMPILE_RESULT_CXX_openmp"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-ewe8l3'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_c30d8
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP   -DQT_QML_DEBUG -openmp /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd /showIncludes /FoCMakeFiles\\cmTC_c30d8.dir\\OpenMPTryFlag.cpp.obj /FdCMakeFiles\\cmTC_c30d8.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-ewe8l3\\OpenMPTryFlag.cpp
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_c30d8.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_c30d8.dir\\OpenMPTryFlag.cpp.obj  /out:cmTC_c30d8.exe /implib:cmTC_c30d8.lib /pdb:cmTC_c30d8.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindOpenMP.cmake:456 (try_compile)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindOpenMP.cmake:596 (_OPENMP_GET_SPEC_DATE)"
+      - "third_party/whisper.cpp/ggml/src/CMakeLists.txt:340 (find_package)"
+    description: "Detecting C OpenMP version"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-0dhehy"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-0dhehy"
+    cmakeVariables:
+      CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS"
+      CMAKE_C_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/programing_file/EchoLlama/third_party/whisper.cpp/cmake/;C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/cmake/"
+    buildResult:
+      variable: "OpenMP_SPECTEST_C_"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-0dhehy'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_61a07
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo   /DWIN32 /D_WINDOWS -openmp /Zi /Ob0 /Od /RTC1 -std:c11 -MDd /showIncludes /FoCMakeFiles\\cmTC_61a07.dir\\OpenMPCheckVersion.c.obj /FdCMakeFiles\\cmTC_61a07.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-0dhehy\\OpenMPCheckVersion.c
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_61a07.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_61a07.dir\\OpenMPCheckVersion.c.obj  /out:cmTC_61a07.exe /implib:cmTC_61a07.lib /pdb:cmTC_61a07.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        
+      exitCode: 0
+  -
+    kind: "try_compile-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindOpenMP.cmake:456 (try_compile)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindOpenMP.cmake:596 (_OPENMP_GET_SPEC_DATE)"
+      - "third_party/whisper.cpp/ggml/src/CMakeLists.txt:340 (find_package)"
+    description: "Detecting CXX OpenMP version"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-mplnp4"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-mplnp4"
+    cmakeVariables:
+      CMAKE_CXX_FLAGS: "-DQT_QML_DEBUG"
+      CMAKE_CXX_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/programing_file/EchoLlama/third_party/whisper.cpp/cmake/;C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/cmake/"
+    buildResult:
+      variable: "OpenMP_SPECTEST_CXX_"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-mplnp4'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_b98aa
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo /TP   -DQT_QML_DEBUG -openmp /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd /showIncludes /FoCMakeFiles\\cmTC_b98aa.dir\\OpenMPCheckVersion.cpp.obj /FdCMakeFiles\\cmTC_b98aa.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-mplnp4\\OpenMPCheckVersion.cpp
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_b98aa.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_b98aa.dir\\OpenMPCheckVersion.cpp.obj  /out:cmTC_b98aa.exe /implib:cmTC_b98aa.lib /pdb:cmTC_b98aa.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        
+      exitCode: 0
+  -
+    kind: "try_run-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/Internal/CheckSourceRuns.cmake:99 (try_run)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CheckCSourceRuns.cmake:52 (cmake_check_source_runs)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/cmake/FindSIMD.cmake:61 (check_c_source_runs)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/cmake/FindSIMD.cmake:80 (check_sse)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/CMakeLists.txt:291 (include)"
+      - "third_party/whisper.cpp/ggml/src/CMakeLists.txt:596 (ggml_add_cpu_backend_variant_impl)"
+    checks:
+      - "Performing Test HAS_AVX_1"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-05udg6"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-05udg6"
+    cmakeVariables:
+      CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS"
+      CMAKE_C_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/programing_file/EchoLlama/third_party/whisper.cpp/cmake/;C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/cmake/"
+    buildResult:
+      variable: "HAS_AVX_1_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-05udg6'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_6225a
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo -DHAS_AVX_1  /DWIN32 /D_WINDOWS   /Zi /Ob0 /Od /RTC1 -std:c11 -MDd /showIncludes /FoCMakeFiles\\cmTC_6225a.dir\\src.c.obj /FdCMakeFiles\\cmTC_6225a.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-05udg6\\src.c
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_6225a.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_6225a.dir\\src.c.obj  /out:cmTC_6225a.exe /implib:cmTC_6225a.lib /pdb:cmTC_6225a.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        
+      exitCode: 0
+    runResult:
+      variable: "HAS_AVX_1_EXITCODE"
+      cached: true
+      stdout: |
+      stderr: |
+      exitCode: 0
+  -
+    kind: "try_run-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/Internal/CheckSourceRuns.cmake:99 (try_run)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CheckCSourceRuns.cmake:52 (cmake_check_source_runs)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/cmake/FindSIMD.cmake:61 (check_c_source_runs)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/cmake/FindSIMD.cmake:87 (check_sse)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/CMakeLists.txt:291 (include)"
+      - "third_party/whisper.cpp/ggml/src/CMakeLists.txt:596 (ggml_add_cpu_backend_variant_impl)"
+    checks:
+      - "Performing Test HAS_AVX2_1"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-wypvpu"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-wypvpu"
+    cmakeVariables:
+      CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS"
+      CMAKE_C_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/programing_file/EchoLlama/third_party/whisper.cpp/cmake/;C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/cmake/"
+    buildResult:
+      variable: "HAS_AVX2_1_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-wypvpu'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_7e178
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo -DHAS_AVX2_1  /DWIN32 /D_WINDOWS   /Zi /Ob0 /Od /RTC1 -std:c11 -MDd /showIncludes /FoCMakeFiles\\cmTC_7e178.dir\\src.c.obj /FdCMakeFiles\\cmTC_7e178.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-wypvpu\\src.c
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_7e178.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_7e178.dir\\src.c.obj  /out:cmTC_7e178.exe /implib:cmTC_7e178.lib /pdb:cmTC_7e178.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        
+      exitCode: 0
+    runResult:
+      variable: "HAS_AVX2_1_EXITCODE"
+      cached: true
+      stdout: |
+      stderr: |
+      exitCode: 0
+  -
+    kind: "try_run-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/Internal/CheckSourceRuns.cmake:99 (try_run)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CheckCSourceRuns.cmake:52 (cmake_check_source_runs)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/cmake/FindSIMD.cmake:61 (check_c_source_runs)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/cmake/FindSIMD.cmake:88 (check_sse)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/CMakeLists.txt:291 (include)"
+      - "third_party/whisper.cpp/ggml/src/CMakeLists.txt:596 (ggml_add_cpu_backend_variant_impl)"
+    checks:
+      - "Performing Test HAS_FMA_1"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-89dxev"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-89dxev"
+    cmakeVariables:
+      CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS"
+      CMAKE_C_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/programing_file/EchoLlama/third_party/whisper.cpp/cmake/;C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/cmake/"
+    buildResult:
+      variable: "HAS_FMA_1_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-89dxev'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_4d793
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo -DHAS_FMA_1  /DWIN32 /D_WINDOWS   /Zi /Ob0 /Od /RTC1 -std:c11 -MDd /showIncludes /FoCMakeFiles\\cmTC_4d793.dir\\src.c.obj /FdCMakeFiles\\cmTC_4d793.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-89dxev\\src.c
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_4d793.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_4d793.dir\\src.c.obj  /out:cmTC_4d793.exe /implib:cmTC_4d793.lib /pdb:cmTC_4d793.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        
+      exitCode: 0
+    runResult:
+      variable: "HAS_FMA_1_EXITCODE"
+      cached: true
+      stdout: |
+      stderr: |
+      exitCode: 0
+  -
+    kind: "try_run-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/Internal/CheckSourceRuns.cmake:99 (try_run)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CheckCSourceRuns.cmake:52 (cmake_check_source_runs)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/cmake/FindSIMD.cmake:61 (check_c_source_runs)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/cmake/FindSIMD.cmake:95 (check_sse)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/CMakeLists.txt:291 (include)"
+      - "third_party/whisper.cpp/ggml/src/CMakeLists.txt:596 (ggml_add_cpu_backend_variant_impl)"
+    checks:
+      - "Performing Test HAS_AVX512_1"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-dtmx32"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-dtmx32"
+    cmakeVariables:
+      CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS"
+      CMAKE_C_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/programing_file/EchoLlama/third_party/whisper.cpp/cmake/;C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/cmake/"
+    buildResult:
+      variable: "HAS_AVX512_1_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-dtmx32'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_06df4
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo -DHAS_AVX512_1  /DWIN32 /D_WINDOWS   /Zi /Ob0 /Od /RTC1 -std:c11 -MDd /showIncludes /FoCMakeFiles\\cmTC_06df4.dir\\src.c.obj /FdCMakeFiles\\cmTC_06df4.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-dtmx32\\src.c
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_06df4.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_06df4.dir\\src.c.obj  /out:cmTC_06df4.exe /implib:cmTC_06df4.lib /pdb:cmTC_06df4.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        
+      exitCode: 0
+    runResult:
+      variable: "HAS_AVX512_1_EXITCODE"
+      cached: true
+      stdout: |
+      stderr: |
+        Illegal instruction
+      exitCode: "FAILED_TO_RUN"
+  -
+    kind: "try_run-v1"
+    backtrace:
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/Internal/CheckSourceRuns.cmake:99 (try_run)"
+      - "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CheckCSourceRuns.cmake:52 (cmake_check_source_runs)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/cmake/FindSIMD.cmake:61 (check_c_source_runs)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/cmake/FindSIMD.cmake:95 (check_sse)"
+      - "third_party/whisper.cpp/ggml/src/ggml-cpu/CMakeLists.txt:291 (include)"
+      - "third_party/whisper.cpp/ggml/src/CMakeLists.txt:596 (ggml_add_cpu_backend_variant_impl)"
+    checks:
+      - "Performing Test HAS_AVX512_2"
+    directories:
+      source: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-7jaoal"
+      binary: "C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-7jaoal"
+    cmakeVariables:
+      CMAKE_C_FLAGS: "/DWIN32 /D_WINDOWS"
+      CMAKE_C_FLAGS_DEBUG: "/Zi /Ob0 /Od /RTC1"
+      CMAKE_EXE_LINKER_FLAGS: "/machine:x64"
+      CMAKE_MODULE_PATH: "C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/extra-cmake-modules/find-modules;C:/Qt/6.7.3/msvc2019_64/lib/cmake/Qt6/3rdparty/kwin;C:/programing_file/EchoLlama/third_party/whisper.cpp/cmake/;C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/cmake/"
+    buildResult:
+      variable: "HAS_AVX512_2_COMPILED"
+      cached: true
+      stdout: |
+        Change Dir: 'C:/programing_file/EchoLlama/out/build/debug/CMakeFiles/CMakeScratch/TryCompile-7jaoal'
+        
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_ff91b
+        [1/2] C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\cl.exe  /nologo -DHAS_AVX512_2  /DWIN32 /D_WINDOWS /arch:AVX512 /Zi /Ob0 /Od /RTC1 -std:c11 -MDd /showIncludes /FoCMakeFiles\\cmTC_ff91b.dir\\src.c.obj /FdCMakeFiles\\cmTC_ff91b.dir\\ /FS -c C:\\programing_file\\EchoLlama\\out\\build\\debug\\CMakeFiles\\CMakeScratch\\TryCompile-7jaoal\\src.c
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe" -E vs_link_exe --msvc-ver=1936 --intdir=CMakeFiles\\cmTC_ff91b.dir --rc=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\rc.exe --mt=C:\\PROGRA~2\\WI3CF2~1\\10\\bin\\100261~1.0\\x64\\mt.exe --manifests  -- C:\\PROGRA~1\\MICROS~1\\2022\\COMMUN~1\\VC\\Tools\\MSVC\\1436~1.325\\bin\\Hostx64\\x64\\link.exe /nologo CMakeFiles\\cmTC_ff91b.dir\\src.c.obj  /out:cmTC_ff91b.exe /implib:cmTC_ff91b.lib /pdb:cmTC_ff91b.pdb /version:0.0 /machine:x64  /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        
+      exitCode: 0
+    runResult:
+      variable: "HAS_AVX512_2_EXITCODE"
+      cached: true
+      stdout: |
+      stderr: |
+        Illegal instruction
+      exitCode: "FAILED_TO_RUN"
+...

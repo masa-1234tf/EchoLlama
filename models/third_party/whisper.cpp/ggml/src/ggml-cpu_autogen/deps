@@ -1,0 +1,44 @@
+ggml-cpu_autogen/timestamp: \
+	C:/Program\ Files/Microsoft\ Visual\ Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CMakeParseImplicitLinkInfo.cmake \
+	C:/Program\ Files/Microsoft\ Visual\ Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CheckCSourceRuns.cmake \
+	C:/Program\ Files/Microsoft\ Visual\ Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/CheckCXXCompilerFlag.cmake \
+	C:/Program\ Files/Microsoft\ Visual\ Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindOpenMP.cmake \
+	C:/Program\ Files/Microsoft\ Visual\ Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindPackageHandleStandardArgs.cmake \
+	C:/Program\ Files/Microsoft\ Visual\ Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/FindPackageMessage.cmake \
+	C:/Program\ Files/Microsoft\ Visual\ Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/share/cmake-3.31/Modules/Internal/CheckSourceRuns.cmake \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/cmake/common.cmake \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/CMakeLists.txt \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/amx/amx.cpp \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/amx/amx.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/amx/mmq.cpp \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/amx/mmq.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/arch/x86/quants.c \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/arch/x86/repack.cpp \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/binary-ops.cpp \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/binary-ops.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/cmake/FindSIMD.cmake \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/common.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/ggml-cpu-impl.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/ggml-cpu.c \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/ggml-cpu.cpp \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/hbm.cpp \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/hbm.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/ops.cpp \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/ops.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/quants.c \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/quants.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/repack.cpp \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/repack.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/simd-mappings.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/tiled/tiled-kernel.cpp \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/tiled/tiled-kernel.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/tiled/tiled.cpp \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/tiled/tiled.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/traits.cpp \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/traits.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/unary-ops.cpp \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/unary-ops.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/vec.cpp \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-cpu/vec.h \
+	C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/ggml-version.h.in \
+	C:/Program\ Files/Microsoft\ Visual\ Studio/2022/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe

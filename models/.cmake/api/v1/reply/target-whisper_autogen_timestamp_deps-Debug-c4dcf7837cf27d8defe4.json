@@ -1,0 +1,34 @@
+{
+	"backtrace" : 0,
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : 
+		[
+			"third_party/whisper.cpp/src/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			}
+		]
+	},
+	"dependencies" : 
+	[
+		{
+			"backtrace" : 0,
+			"id" : "ggml::@c41768f2b5c913c772b8"
+		}
+	],
+	"id" : "whisper_autogen_timestamp_deps::@aff2e38b0d1f915335d8",
+	"isGeneratorProvided" : true,
+	"name" : "whisper_autogen_timestamp_deps",
+	"paths" : 
+	{
+		"build" : "third_party/whisper.cpp/src",
+		"source" : "third_party/whisper.cpp/src"
+	},
+	"sources" : [],
+	"type" : "UTILITY"
+}

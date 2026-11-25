@@ -1,0 +1,71 @@
+{
+	"backtrace" : 0,
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : 
+		[
+			"third_party/whisper.cpp/ggml/src/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			}
+		]
+	},
+	"dependencies" : 
+	[
+		{
+			"id" : "ggml_autogen_timestamp_deps::@c41768f2b5c913c772b8"
+		}
+	],
+	"id" : "ggml_autogen::@c41768f2b5c913c772b8",
+	"isGeneratorProvided" : true,
+	"name" : "ggml_autogen",
+	"paths" : 
+	{
+		"build" : "third_party/whisper.cpp/ggml/src",
+		"source" : "third_party/whisper.cpp/ggml/src"
+	},
+	"sourceGroups" : 
+	[
+		{
+			"name" : "",
+			"sourceIndexes" : 
+			[
+				0
+			]
+		},
+		{
+			"name" : "CMake Rules",
+			"sourceIndexes" : 
+			[
+				1,
+				2
+			]
+		}
+	],
+	"sources" : 
+	[
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "out/build/debug/third_party/whisper.cpp/ggml/src/CMakeFiles/ggml_autogen",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "out/build/debug/third_party/whisper.cpp/ggml/src/CMakeFiles/ggml_autogen.rule",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "out/build/debug/third_party/whisper.cpp/ggml/src/ggml_autogen/timestamp.rule",
+			"sourceGroupIndex" : 1
+		}
+	],
+	"type" : "UTILITY"
+}

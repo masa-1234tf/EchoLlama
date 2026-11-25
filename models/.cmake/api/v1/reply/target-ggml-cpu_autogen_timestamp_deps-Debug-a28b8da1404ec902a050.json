@@ -1,0 +1,34 @@
+{
+	"backtrace" : 0,
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : 
+		[
+			"third_party/whisper.cpp/ggml/src/CMakeLists.txt"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			}
+		]
+	},
+	"dependencies" : 
+	[
+		{
+			"backtrace" : 0,
+			"id" : "ggml-base::@c41768f2b5c913c772b8"
+		}
+	],
+	"id" : "ggml-cpu_autogen_timestamp_deps::@c41768f2b5c913c772b8",
+	"isGeneratorProvided" : true,
+	"name" : "ggml-cpu_autogen_timestamp_deps",
+	"paths" : 
+	{
+		"build" : "third_party/whisper.cpp/ggml/src",
+		"source" : "third_party/whisper.cpp/ggml/src"
+	},
+	"sources" : [],
+	"type" : "UTILITY"
+}

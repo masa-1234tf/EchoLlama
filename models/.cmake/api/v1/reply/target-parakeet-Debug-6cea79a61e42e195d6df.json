@@ -1,0 +1,376 @@
+{
+	"artifacts" : 
+	[
+		{
+			"path" : "bin/parakeet.dll"
+		},
+		{
+			"path" : "third_party/whisper.cpp/src/parakeet.lib"
+		},
+		{
+			"path" : "bin/parakeet.pdb"
+		}
+	],
+	"backtrace" : 1,
+	"backtraceGraph" : 
+	{
+		"commands" : 
+		[
+			"add_library",
+			"install",
+			"target_link_libraries",
+			"ggml_add_backend_library",
+			"ggml_add_cpu_backend_variant_impl",
+			"add_compile_options",
+			"include",
+			"target_compile_definitions",
+			"add_compile_definitions",
+			"target_include_directories",
+			"target_compile_features"
+		],
+		"files" : 
+		[
+			"third_party/whisper.cpp/src/CMakeLists.txt",
+			"third_party/whisper.cpp/CMakeLists.txt",
+			"third_party/whisper.cpp/ggml/src/CMakeLists.txt",
+			"third_party/whisper.cpp/ggml/src/ggml-cpu/CMakeLists.txt",
+			"third_party/whisper.cpp/cmake/build-info.cmake"
+		],
+		"nodes" : 
+		[
+			{
+				"file" : 0
+			},
+			{
+				"command" : 0,
+				"file" : 0,
+				"line" : 196,
+				"parent" : 0
+			},
+			{
+				"file" : 1
+			},
+			{
+				"command" : 1,
+				"file" : 1,
+				"line" : 220,
+				"parent" : 2
+			},
+			{
+				"command" : 2,
+				"file" : 0,
+				"line" : 204,
+				"parent" : 0
+			},
+			{
+				"file" : 2
+			},
+			{
+				"command" : 4,
+				"file" : 2,
+				"line" : 596,
+				"parent" : 5
+			},
+			{
+				"command" : 3,
+				"file" : 3,
+				"line" : 27,
+				"parent" : 6
+			},
+			{
+				"command" : 2,
+				"file" : 2,
+				"line" : 395,
+				"parent" : 7
+			},
+			{
+				"command" : 2,
+				"file" : 2,
+				"line" : 375,
+				"parent" : 5
+			},
+			{
+				"command" : 6,
+				"file" : 1,
+				"line" : 121,
+				"parent" : 2
+			},
+			{
+				"file" : 4,
+				"parent" : 10
+			},
+			{
+				"command" : 5,
+				"file" : 4,
+				"line" : 46,
+				"parent" : 11
+			},
+			{
+				"command" : 7,
+				"file" : 0,
+				"line" : 259,
+				"parent" : 0
+			},
+			{
+				"command" : 7,
+				"file" : 1,
+				"line" : 222,
+				"parent" : 2
+			},
+			{
+				"command" : 8,
+				"file" : 0,
+				"line" : 3,
+				"parent" : 0
+			},
+			{
+				"command" : 9,
+				"file" : 0,
+				"line" : 202,
+				"parent" : 0
+			},
+			{
+				"command" : 10,
+				"file" : 0,
+				"line" : 203,
+				"parent" : 0
+			}
+		]
+	},
+	"compileGroups" : 
+	[
+		{
+			"compileCommandFragments" : 
+			[
+				{
+					"fragment" : "-DQT_QML_DEBUG /Zi /Ob0 /Od /RTC1 -std:c++17 -MDd"
+				},
+				{
+					"backtrace" : 12,
+					"fragment" : "/utf-8"
+				}
+			],
+			"defines" : 
+			[
+				{
+					"backtrace" : 4,
+					"define" : "GGML_BACKEND_SHARED"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "GGML_SHARED"
+				},
+				{
+					"backtrace" : 4,
+					"define" : "GGML_USE_CPU"
+				},
+				{
+					"backtrace" : 13,
+					"define" : "PARAKEET_BUILD"
+				},
+				{
+					"backtrace" : 13,
+					"define" : "PARAKEET_SHARED"
+				},
+				{
+					"backtrace" : 14,
+					"define" : "PARAKEET_VERSION=\"1.9.5-dev\""
+				},
+				{
+					"backtrace" : 15,
+					"define" : "_CRT_SECURE_NO_WARNINGS"
+				},
+				{
+					"define" : "parakeet_EXPORTS"
+				}
+			],
+			"includes" : 
+			[
+				{
+					"backtrace" : 0,
+					"path" : "C:/programing_file/EchoLlama/out/build/debug/third_party/whisper.cpp/src/parakeet_autogen/include"
+				},
+				{
+					"backtrace" : 16,
+					"path" : "C:/programing_file/EchoLlama/third_party/whisper.cpp/src/."
+				},
+				{
+					"backtrace" : 16,
+					"path" : "C:/programing_file/EchoLlama/third_party/whisper.cpp/src/../include"
+				},
+				{
+					"backtrace" : 4,
+					"path" : "C:/programing_file/EchoLlama/third_party/whisper.cpp/ggml/src/../include"
+				}
+			],
+			"language" : "CXX",
+			"languageStandard" : 
+			{
+				"backtraces" : 
+				[
+					17
+				],
+				"standard" : "17"
+			},
+			"sourceIndexes" : 
+			[
+				0,
+				3
+			]
+		}
+	],
+	"dependencies" : 
+	[
+		{
+			"backtrace" : 4,
+			"id" : "ggml-base::@c41768f2b5c913c772b8"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "ggml::@c41768f2b5c913c772b8"
+		},
+		{
+			"backtrace" : 4,
+			"id" : "ggml-cpu::@c41768f2b5c913c772b8"
+		},
+		{
+			"id" : "parakeet_autogen_timestamp_deps::@aff2e38b0d1f915335d8"
+		},
+		{
+			"backtrace" : 0,
+			"id" : "parakeet_autogen::@aff2e38b0d1f915335d8"
+		}
+	],
+	"id" : "parakeet::@aff2e38b0d1f915335d8",
+	"install" : 
+	{
+		"destinations" : 
+		[
+			{
+				"backtrace" : 3,
+				"path" : "lib"
+			},
+			{
+				"backtrace" : 3,
+				"path" : "bin"
+			}
+		],
+		"prefix" : 
+		{
+			"path" : "C:/Program Files (x86)/EchoLlama"
+		}
+	},
+	"link" : 
+	{
+		"commandFragments" : 
+		[
+			{
+				"fragment" : "/machine:x64 /debug /INCREMENTAL",
+				"role" : "flags"
+			},
+			{
+				"fragment" : "/DEF:third_party\\whisper.cpp\\src\\CMakeFiles\\parakeet.dir\\.\\exports.def",
+				"role" : "flags"
+			},
+			{
+				"backtrace" : 4,
+				"fragment" : "third_party\\whisper.cpp\\ggml\\src\\ggml.lib",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 8,
+				"fragment" : "third_party\\whisper.cpp\\ggml\\src\\ggml-cpu.lib",
+				"role" : "libraries"
+			},
+			{
+				"backtrace" : 9,
+				"fragment" : "third_party\\whisper.cpp\\ggml\\src\\ggml-base.lib",
+				"role" : "libraries"
+			},
+			{
+				"fragment" : "kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib",
+				"role" : "libraries"
+			}
+		],
+		"language" : "CXX"
+	},
+	"name" : "parakeet",
+	"nameOnDisk" : "parakeet.dll",
+	"paths" : 
+	{
+		"build" : "third_party/whisper.cpp/src",
+		"source" : "third_party/whisper.cpp/src"
+	},
+	"sourceGroups" : 
+	[
+		{
+			"name" : "Source Files",
+			"sourceIndexes" : 
+			[
+				0,
+				3
+			]
+		},
+		{
+			"name" : "Header Files",
+			"sourceIndexes" : 
+			[
+				1,
+				2
+			]
+		},
+		{
+			"name" : "",
+			"sourceIndexes" : 
+			[
+				4
+			]
+		},
+		{
+			"name" : "CMake Rules",
+			"sourceIndexes" : 
+			[
+				5
+			]
+		}
+	],
+	"sources" : 
+	[
+		{
+			"backtrace" : 0,
+			"compileGroupIndex" : 0,
+			"isGenerated" : true,
+			"path" : "out/build/debug/third_party/whisper.cpp/src/parakeet_autogen/mocs_compilation.cpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 1,
+			"path" : "third_party/whisper.cpp/include/parakeet.h",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"path" : "third_party/whisper.cpp/src/parakeet-arch.h",
+			"sourceGroupIndex" : 1
+		},
+		{
+			"backtrace" : 1,
+			"compileGroupIndex" : 0,
+			"path" : "third_party/whisper.cpp/src/parakeet.cpp",
+			"sourceGroupIndex" : 0
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "out/build/debug/third_party/whisper.cpp/src/parakeet_autogen/timestamp",
+			"sourceGroupIndex" : 2
+		},
+		{
+			"backtrace" : 0,
+			"isGenerated" : true,
+			"path" : "out/build/debug/third_party/whisper.cpp/src/parakeet_autogen/timestamp.rule",
+			"sourceGroupIndex" : 3
+		}
+	],
+	"type" : "SHARED_LIBRARY"
+}
