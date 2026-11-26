@@ -1,5 +1,5 @@
-﻿#include "SpeechPipeline.h"
-#include "WhisperTranscriber.h"
+﻿#include "../include/SpeechPipeline.h"
+#include "../include/WhisperTranscriber.h"
 
 #include <QDebug>
 #include <QIODevice>

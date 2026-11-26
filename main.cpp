@@ -11,11 +11,11 @@
 #include <QProcess>
 #include <QThread>
 
-#include "AppConfig.h"
-#include "AudioCapture.h"
-//#include "OllamaClient.h" 
-#include "SpeechPipeline.h"
-#include "WhisperTranscriber.h"
+#include "include/AppConfig.h"
+#include "include/AudioCapture.h"
+//#include "include/OllamaClient.h" 
+#include "include/SpeechPipeline.h"
+#include "include/WhisperTranscriber.h"
 
 //================================================================
 // Ollama 接続テスト

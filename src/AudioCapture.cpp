@@ -1,4 +1,4 @@
-﻿#include "AudioCapture.h"
+﻿#include "../include/AudioCapture.h"
 #include <QAudioSource>
 #include <QDebug>
 #include <QMediaDevices>
