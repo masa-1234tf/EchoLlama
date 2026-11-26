@@ -27,7 +27,7 @@ set(TS_FILES EchoLlama_ja_JP.ts)
 add_executable(EchoLlama
     main.cpp
     # 自分のソースをここに追加
-)
+ "AppConfig.cpp" "WhisperTranscriber.cpp" "WhisperTranscriber.h" "AudioCapture.h" "AudioCapture.cpp" "SpeechPipeline.h" "SpeechPipeline.cpp")
 
 target_link_libraries(EchoLlama PRIVATE
     Qt${QT_VERSION_MAJOR}::Core
@@ -60,6 +60,10 @@ add_custom_command(TARGET EchoLlama POST_BUILD
         "$<TARGET_FILE_DIR:EchoLlama>/models"
     COMMENT "Copying models directory to output directory"
 )
+
+if(MSVC)
+    add_compile_options(/utf-8)
+endif()
 
 # 2. Qt の DLL をコピー (windeployqt を使用)
 if(WIN32)
