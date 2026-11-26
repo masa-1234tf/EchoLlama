@@ -10,7 +10,6 @@
 namespace {
 
     // Int16 LE を [-1,1] float に変換。
-    // ※フォーマットが Int16 である前提（元コードと同等）。
     std::vector<float> convertInt16ToFloat(const QByteArray& buffer) {
         const int numSamples = buffer.size() / static_cast<int>(sizeof(int16_t));
         const int16_t* pcm = reinterpret_cast<const int16_t*>(buffer.constData());
@@ -53,5 +52,6 @@ void SpeechPipeline::processChunk(const QByteArray& buffer) {
     const QString text = m_transcriber.transcribe(pcmf32);
     if (!text.isEmpty()) {
         qDebug().noquote() << "\n[文字起こし結果]:" << text;
+        emit transcriptionReady(text);
     }
 }

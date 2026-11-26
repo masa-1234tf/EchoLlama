@@ -1,4 +1,4 @@
-#include "WhisperTranscriber.h"
+ï»¿#include "WhisperTranscriber.h"
 #include <QDebug>
 
 WhisperTranscriber::~WhisperTranscriber() {
@@ -20,14 +20,14 @@ bool WhisperTranscriber::load(const QString& modelPath, const QString& vadModelP
     const QByteArray modelPathUtf8 = modelPath.toUtf8();
     m_ctx = whisper_init_from_file_with_params(modelPathUtf8.constData(), cparams);
     if (!m_ctx) {
-        qCritical() << "ƒ‚ƒfƒ‹‚Ì“Ç‚Ýž‚Ý‚ÉŽ¸”s:" << modelPath;
+        qCritical() << "ãƒ¢ãƒ‡ãƒ«ã®èª­ã¿è¾¼ã¿ã«å¤±æ•—:" << modelPath;
         return false;
     }
 
-    // whisper_full ŽÀs’†‚¸‚Á‚Æ—LŒø‚È—Ìˆæ‚Æ‚µ‚Ä•ÛŽ‚·‚éB
+    // whisper_full å®Ÿè¡Œä¸­ãšã£ã¨æœ‰åŠ¹ãªé ˜åŸŸã¨ã—ã¦ä¿æŒã™ã‚‹ã€‚
     m_vadModelPath = vadModelPath.toUtf8();
 
-    qDebug() << "Whisperƒ‚ƒfƒ‹‚Ì“Ç‚Ýž‚Ý‚É¬Œ÷‚µ‚Ü‚µ‚½B";
+    qDebug() << "Whisperãƒ¢ãƒ‡ãƒ«ã®èª­ã¿è¾¼ã¿ã«æˆåŠŸã—ã¾ã—ãŸã€‚";
     return true;
 }
 
@@ -57,7 +57,7 @@ QString WhisperTranscriber::transcribe(const std::vector<float>& pcmf32) {
 
     if (whisper_full(m_ctx, params, pcmf32.data(),
         static_cast<int>(pcmf32.size())) != 0) {
-        qWarning() << "Whisper„˜_‚ÉŽ¸”s‚µ‚Ü‚µ‚½B";
+        qWarning() << "WhisperæŽ¨è«–ã«å¤±æ•—ã—ã¾ã—ãŸã€‚";
         return {};
     }
 

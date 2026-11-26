@@ -15,6 +15,9 @@ public:
 
     void attach(QIODevice* stream);
 
+signals:
+    void transcriptionReady(const QString& text);
+
 private slots:
     void onReadyRead();
 
