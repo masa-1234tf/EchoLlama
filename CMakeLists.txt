@@ -27,7 +27,7 @@ set(TS_FILES EchoLlama_ja_JP.ts)
 add_executable(EchoLlama
     main.cpp
     # é©ï™ÇÃÉ\Å[ÉXÇÇ±Ç±Ç…í«â¡
- "AppConfig.cpp" "WhisperTranscriber.cpp" "WhisperTranscriber.h" "AudioCapture.h" "AudioCapture.cpp" "SpeechPipeline.h" "SpeechPipeline.cpp" "OllamaClient.h" "OllamaClient.cpp")
+ "src/AppConfig.cpp" "src/WhisperTranscriber.cpp" "include/WhisperTranscriber.h" "include/AudioCapture.h" "src/AudioCapture.cpp" "include/SpeechPipeline.h" "src/SpeechPipeline.cpp" "include/OllamaClient.h" "src/OllamaClient.cpp")
 
 target_link_libraries(EchoLlama PRIVATE
     Qt${QT_VERSION_MAJOR}::Core
