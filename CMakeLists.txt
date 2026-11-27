@@ -49,6 +49,10 @@ endif()
 
 # --- インストール ---
 include(GNUInstallDirs)
+# ヘッダーファイルの検索パス
+target_include_directories(EchoLlama PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
 install(TARGETS EchoLlama
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}

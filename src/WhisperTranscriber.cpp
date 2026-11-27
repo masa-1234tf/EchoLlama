@@ -1,4 +1,4 @@
-﻿#include "../include/WhisperTranscriber.h"
+﻿#include "WhisperTranscriber.h"
 #include <QDebug>
 
 WhisperTranscriber::~WhisperTranscriber() {

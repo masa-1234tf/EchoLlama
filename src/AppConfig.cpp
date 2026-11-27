@@ -1,4 +1,4 @@
-﻿#include "../include/AppConfig.h"
+﻿#include "AppConfig.h"
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
