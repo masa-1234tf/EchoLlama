@@ -36,12 +36,14 @@ add_executable(EchoLlama
  "src/SpeechPipeline.cpp" 
  "include/OllamaClient.h" 
  "src/OllamaClient.cpp"
+ "include/VoicevoxClient.h" 
+ "src/VoicevoxClient.cpp"
 )
 
 target_link_libraries(EchoLlama PRIVATE
     Qt${QT_VERSION_MAJOR}::Core
     Qt${QT_VERSION_MAJOR}::Multimedia
-    whisper            # whisper.cpp 本体（ggml 群は依存として連鎖リンクされる）
+    whisper            
 )
 if (MSVC)
     add_compile_options(/utf-8)
