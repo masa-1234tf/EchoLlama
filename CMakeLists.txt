@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16)
+ï»¿cmake_minimum_required(VERSION 3.16)
 
 project(EchoLlama LANGUAGES CXX)
 
@@ -9,35 +9,46 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# --- Qt ‚ÌŒŸoiQt6 —DæAQt5 ƒtƒH[ƒ‹ƒoƒbƒNj ---
+# --- Qt ã®æ¤œå‡ºï¼ˆQt6 å„ªå…ˆã€Qt5 ãƒ•ã‚©ãƒ¼ãƒ«ãƒãƒƒã‚¯ï¼‰ ---
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core LinguistTools Multimedia)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core LinguistTools Multimedia)
 
-# --- whisper.cpp ‚ğƒTƒuƒfƒBƒŒƒNƒgƒŠ‚Æ‚µ‚Äæ‚è‚Ş ---
-# whisper / ggml / ggml-base / ggml-cpu ‚È‚Ç‚Ìƒ^[ƒQƒbƒg‚ª¶¬‚³‚ê‚é
-# --- CUDAİ’è ---
+# --- whisper.cpp ã‚’ã‚µãƒ–ãƒ‡ã‚£ãƒ¬ã‚¯ãƒˆãƒªã¨ã—ã¦å–ã‚Šè¾¼ã‚€ ---
+# whisper / ggml / ggml-base / ggml-cpu ãªã©ã®ã‚¿ãƒ¼ã‚²ãƒƒãƒˆãŒç”Ÿæˆã•ã‚Œã‚‹
+# --- CUDAè¨­å®š ---
 set(GGML_CUDA ON CACHE BOOL "Enable CUDA backend" FORCE)
 set(CMAKE_CUDA_ARCHITECTURES 86)
 # --- whisper.cpp ---
 add_subdirectory(third_party/whisper.cpp)
-# --- –|–óƒtƒ@ƒCƒ‹ ---
+# --- ç¿»è¨³ãƒ•ã‚¡ã‚¤ãƒ« ---
 set(TS_FILES EchoLlama_ja_JP.ts)
 
-# --- Àsƒtƒ@ƒCƒ‹ ---
+# --- å®Ÿè¡Œãƒ•ã‚¡ã‚¤ãƒ« ---
 add_executable(EchoLlama
     main.cpp
-    # ©•ª‚Ìƒ\[ƒX‚ğ‚±‚±‚É’Ç‰Á
- "src/AppConfig.cpp" "src/WhisperTranscriber.cpp" "include/WhisperTranscriber.h" "include/AudioCapture.h" "src/AudioCapture.cpp" "include/SpeechPipeline.h" "src/SpeechPipeline.cpp" "include/OllamaClient.h" "src/OllamaClient.cpp")
+    # è‡ªåˆ†ã®ã‚½ãƒ¼ã‚¹ã‚’ã“ã“ã«è¿½åŠ 
+ "src/AppConfig.cpp" 
+ "src/WhisperTranscriber.cpp" 
+ "include/WhisperTranscriber.h" 
+ "include/AudioCapture.h" 
+ "src/AudioCapture.cpp" 
+ "include/SpeechPipeline.h" 
+ "src/SpeechPipeline.cpp" 
+ "include/OllamaClient.h" 
+ "src/OllamaClient.cpp"
+)
 
 target_link_libraries(EchoLlama PRIVATE
     Qt${QT_VERSION_MAJOR}::Core
     Qt${QT_VERSION_MAJOR}::Multimedia
-    whisper            # whisper.cpp –{‘Ìiggml ŒQ‚ÍˆË‘¶‚Æ‚µ‚Ä˜A½ƒŠƒ“ƒN‚³‚ê‚éj
+    whisper            # whisper.cpp æœ¬ä½“ï¼ˆggml ç¾¤ã¯ä¾å­˜ã¨ã—ã¦é€£é–ãƒªãƒ³ã‚¯ã•ã‚Œã‚‹ï¼‰
 )
-
-# --- –|–ó‚Ì¶¬ ---
+if (MSVC)
+    add_compile_options(/utf-8)
+endif()
+# --- ç¿»è¨³ã®ç”Ÿæˆ ---
 if(COMMAND qt_add_translations)
-    # Qt6 „§ API
+    # Qt6 æ¨å¥¨ API
     qt_add_translations(EchoLlama TS_FILES ${TS_FILES})
 elseif(COMMAND qt_create_translation)
     qt_create_translation(QM_FILES ${CMAKE_SOURCE_DIR} ${TS_FILES})
@@ -47,9 +58,9 @@ elseif(COMMAND qt5_create_translation)
     add_dependencies(EchoLlama ${QM_FILES})
 endif()
 
-# --- ƒCƒ“ƒXƒg[ƒ‹ ---
+# --- ã‚¤ãƒ³ã‚¹ãƒˆãƒ¼ãƒ« ---
 include(GNUInstallDirs)
-# ƒwƒbƒ_[ƒtƒ@ƒCƒ‹‚ÌŒŸõƒpƒX
+# ãƒ˜ãƒƒãƒ€ãƒ¼ãƒ•ã‚¡ã‚¤ãƒ«ã®æ¤œç´¢ãƒ‘ã‚¹
 target_include_directories(EchoLlama PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
@@ -57,7 +68,7 @@ install(TARGETS EchoLlama
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
-# whisper.cpp ‚Ìƒrƒ‹ƒhƒfƒBƒŒƒNƒgƒŠ‚©‚ç DLL ‚ğ’T‚µ‚ÄƒRƒs[‚·‚é
+# whisper.cpp ã®ãƒ“ãƒ«ãƒ‰ãƒ‡ã‚£ãƒ¬ã‚¯ãƒˆãƒªã‹ã‚‰ DLL ã‚’æ¢ã—ã¦ã‚³ãƒ”ãƒ¼ã™ã‚‹
 add_custom_command(TARGET EchoLlama POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
         "${CMAKE_CURRENT_SOURCE_DIR}/models"
@@ -65,13 +76,10 @@ add_custom_command(TARGET EchoLlama POST_BUILD
     COMMENT "Copying models directory to output directory"
 )
 
-if(MSVC)
-    add_compile_options(/utf-8)
-endif()
 
-# 2. Qt ‚Ì DLL ‚ğƒRƒs[ (windeployqt ‚ğg—p)
+# 2. Qt ã® DLL ã‚’ã‚³ãƒ”ãƒ¼ (windeployqt ã‚’ä½¿ç”¨)
 if(WIN32)
-    # Qt ‚Ì qmake ‚ÌêŠ‚©‚ç windeployqt ‚ğ’T‚·
+    # Qt ã® qmake ã®å ´æ‰€ã‹ã‚‰ windeployqt ã‚’æ¢ã™
     get_target_property(QT_QMAKE_EXECUTABLE Qt${QT_VERSION_MAJOR}::qmake IMPORTED_LOCATION)
     get_filename_component(QT_BIN_DIR "${QT_QMAKE_EXECUTABLE}" DIRECTORY)
     find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "${QT_BIN_DIR}")
@@ -84,13 +92,13 @@ if(WIN32)
             COMMENT "Deploying Qt DLLs using windeployqt"
         )
     else()
-        message(WARNING "windeployqt ‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ‚Å‚µ‚½Bè“®‚Å Qt ‚Ì DLL ‚ğ”z’u‚µ‚Ä‚­‚¾‚³‚¢B")
+        message(WARNING "windeployqt ãŒè¦‹ã¤ã‹ã‚Šã¾ã›ã‚“ã§ã—ãŸã€‚æ‰‹å‹•ã§ Qt ã® DLL ã‚’é…ç½®ã—ã¦ãã ã•ã„ã€‚")
     endif()
 endif()
-# --- DLL©“®ƒRƒs[ ---
+# --- DLLè‡ªå‹•ã‚³ãƒ”ãƒ¼ ---
 if(WIN32)
 
-    # ’Êí‚ÌƒŠƒ“ƒNˆË‘¶DLL
+    # é€šå¸¸ã®ãƒªãƒ³ã‚¯ä¾å­˜DLL
     add_custom_command(TARGET EchoLlama POST_BUILD
         COMMAND ${CMAKE_COMMAND} -E copy_if_different
             $<TARGET_RUNTIME_DLLS:EchoLlama>
@@ -99,7 +107,7 @@ if(WIN32)
         COMMENT "Copying runtime DLLs"
     )
 
-    # CUDAƒoƒbƒNƒGƒ“ƒh‚Æ‚»‚ÌˆË‘¶DLL
+    # CUDAãƒãƒƒã‚¯ã‚¨ãƒ³ãƒ‰ã¨ãã®ä¾å­˜DLL
     if(TARGET ggml-cuda)
 
         add_custom_command(TARGET EchoLlama POST_BUILD

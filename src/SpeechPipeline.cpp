@@ -51,7 +51,7 @@ void SpeechPipeline::processChunk(const QByteArray& buffer) {
     const auto pcmf32 = convertInt16ToFloat(buffer);
     const QString text = m_transcriber.transcribe(pcmf32);
     if (!text.isEmpty()) {
-        qDebug().noquote() << "\n[文字起こし結果]:" << text;
+        qDebug().noquote() << "\n[Ollamaへ渡す文字起こし結果]:" << text;
         emit transcriptionReady(text);
     }
 }
