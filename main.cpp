@@ -14,6 +14,8 @@
 #include <iostream>
 #include <string>
 #include <QTimer>
+#include <memory>
+
 #include "AppConfig.h"
 #include "AudioCapture.h"
 #include "OllamaClient.h"
@@ -21,16 +23,9 @@
 #include "WhisperTranscriber.h"
 #include "VoicevoxClient.h"
 
-
 //*==================================================================
-// void transcriptionReady(const QString& text);にマイクから
-// 入力された音声の文字列が返ってくる
-//*==================================================================
-// answerにOllamaの応答が返ってくる
-//*==================================================================
-
-
 // VOICEVOXが起動しているか確認し、なければ起動する関数
+//*==================================================================
 bool ensureVoicevoxRunning() {
     QNetworkAccessManager manager;
     QNetworkRequest request(QUrl("http://localhost:50021/version"));
@@ -42,7 +37,8 @@ bool ensureVoicevoxRunning() {
     QObject::connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
     QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
 
-    timer.start(1000); // 1秒待機
+    // AppConfigからヘルスチェック待機時間を取得
+    timer.start(AppConfig::kVoicevoxHealthCheckMs);
     loop.exec();
 
     bool isRunning = (reply->error() == QNetworkReply::NoError);
@@ -55,23 +51,21 @@ bool ensureVoicevoxRunning() {
 
     qDebug() << "VOICEVOX ENGINEが起動していないため、自動起動を試みます...";
 
-    // ※環境に合わせてパスを変更してください
-	//ここはユーザーが指定できる形にするのが望ましいが、今回は簡略化のため固定パスを使用
-    QString voicevoxPath = "C:/Users/Masataka/AppData/Local/Programs/VOICEVOX/VOICEVOX.exe";
+    // AppConfigからパスを取得
+    const QString voicevoxPath = AppConfig::voicevoxExecutablePath();
 
-    QProcess* process = new QProcess();
-    process->start(voicevoxPath);
-
-    if (!process->waitForStarted(5000)) {
+    // 【改善】startDetachedを使い、アプリが終了してもVOICEVOXが残るようにする
+    // (start()だとQProcessオブジェクトの破棄時にVOICEVOXも巻き添えで落ちる可能性がある)
+    qint64 pid = 0;
+    if (!QProcess::startDetached(voicevoxPath, QStringList(), QString(), &pid)) {
         qCritical() << "VOICEVOXのプロセス起動に失敗しました。パスを確認してください:" << voicevoxPath;
-        delete process;
         return false;
     }
 
-    // エンジンがAPIリクエストを受け付けるまでポーリング（最大30秒）
+    // エンジンがAPIリクエストを受け付けるまでポーリング
     qDebug() << "VOICEVOX ENGINEの起動を待機中...";
-    for (int i = 0; i < 30; ++i) {
-		QThread::msleep(1500); // 1.5秒待機
+    for (int i = 0; i < AppConfig::kVoicevoxStartupMaxPolls; ++i) {
+        QThread::msleep(AppConfig::kVoicevoxStartupPollMs);
 
         QNetworkReply* checkReply = manager.get(QNetworkRequest(QUrl("http://localhost:50021/version")));
         QEventLoop checkLoop;
@@ -91,19 +85,21 @@ bool ensureVoicevoxRunning() {
 }
 
 
-
 int main(int argc, char* argv[]) {
-
     QCoreApplication app(argc, argv);
 
-    //1.  --- Ollama モデル一覧取得・選択・接続テスト ---
-    OllamaClient ollama;
+    // 0. VOICEVOXの起動確認（早期に行う）
+    if (!ensureVoicevoxRunning()) {
+        qWarning() << "VOICEVOXが起動していないため、話者選択や読み上げ機能が利用できません。";
+        // 必要に応じて return 1; で終了させてもよい
+    }
 
+    // 1. --- Ollama モデル一覧取得・選択・接続テスト ---
+    OllamaClient ollama;
     qDebug() << "Ollama モデル一覧を取得中...";
     QStringList models = ollama.listModels();
     if (models.isEmpty()) {
         qWarning() << "利用可能な Ollama モデルが見つかりません。";
-        qWarning() << "`ollama serve` が起動しているか、`ollama pull <model>` でモデルを取得済みか確認してください。";
         return 1;
     }
 
@@ -112,7 +108,6 @@ int main(int argc, char* argv[]) {
         qDebug().noquote() << QString("  %1) %2").arg(i + 1).arg(models.at(i));
     }
 
-    // --- 標準入力から番号を取得（QTextStream を使わない） ---
     qDebug() << "使用するモデルの番号を入力してください: ";
     std::cout << std::flush;
 
@@ -121,7 +116,6 @@ int main(int argc, char* argv[]) {
         qCritical() << "標準入力の読み取りに失敗しました。";
         return 1;
     }
-    // 入力は UTF-8 / ロケール依存を明示的に QString 化
     QString input = QString::fromLocal8Bit(line.c_str()).trimmed();
 
     bool ok = false;
@@ -134,7 +128,6 @@ int main(int argc, char* argv[]) {
     const QString selectedModel = models.at(index);
     qDebug().noquote() << QString::fromUtf8("選択されたモデル: ") << selectedModel;
 
-    // 接続テスト
     qDebug() << "Ollama 接続テストを実行中...";
     QString error;
     if (!ollama.testConnection(selectedModel, &error)) {
@@ -143,7 +136,7 @@ int main(int argc, char* argv[]) {
     }
     qDebug() << "Ollama 接続テスト成功。";
 
-    // --- 2. VOICEVOX 話者選択 ---
+    // 2. --- VOICEVOX 話者選択 ---
     VoicevoxClient voicevox;
     qDebug() << "\nVOICEVOX 話者一覧を取得中...";
     QList<VoicevoxClient::SpeakerStyle> speakers = voicevox.listSpeakers();
@@ -166,7 +159,6 @@ int main(int argc, char* argv[]) {
     qDebug() << "使用する話者の番号を入力してください: ";
     std::cout << std::flush;
 
-
     if (!std::getline(std::cin, line)) {
         qCritical() << "標準入力の読み取りに失敗しました。";
         return 1;
@@ -185,21 +177,21 @@ int main(int argc, char* argv[]) {
         .arg(speakers.at(speakerIndex).styleName)
         .arg(selectedSpeakerId);
 
-    // 2. モデルファイル確認
+    // 3. モデルファイル確認
     QString modelError;
     if (!AppConfig::checkModelFiles(&modelError)) {
         qCritical().noquote() << modelError;
         return 1;
     }
 
-    // 3. デバイス選択
+    // 4. デバイス選択
     const QAudioDevice device = AudioCapture::selectDeviceFromStdin();
     if (device.isNull()) return 1;
 
-    // 4. フォーマット決定
+    // 5. フォーマット決定
     const QAudioFormat format = AudioCapture::determineFormat(device);
 
-    // 5. Whisper 初期化
+    // 6. Whisper 初期化
     WhisperTranscriber transcriber;
     if (!transcriber.load(AppConfig::whisperModelPath(), AppConfig::vadModelPath()))
         return 1;
@@ -212,18 +204,15 @@ int main(int argc, char* argv[]) {
     SpeechPipeline pipeline(transcriber);
     pipeline.attach(capture.stream());
 
-
-    
     // 9. Whisper の結果を Ollama に非同期で渡す
     auto busy = std::make_shared<bool>(false);
-    auto isSpeaking = std::make_shared<bool>(false); 
+    auto isSpeaking = std::make_shared<bool>(false);
 
     QObject::connect(&pipeline, &SpeechPipeline::transcriptionReady,
         &app,
-        [&ollama, &selectedModel, &voicevox, busy, isSpeaking, &app, selectedSpeakerId](const QString& text) { // ★selectedSpeakerIdをキャプチャ
+        [&ollama, &selectedModel, &voicevox, busy, isSpeaking, &app, selectedSpeakerId](const QString& text) {
             if (text.trimmed().isEmpty()) return;
 
-            // ★発話中、またはOllama応答中は入力を無視
             if (*busy || *isSpeaking) {
                 qDebug().noquote() << "[skip] 無視:" << text;
                 return;
@@ -234,7 +223,7 @@ int main(int argc, char* argv[]) {
             QNetworkReply* reply = ollama.generateAsync(selectedModel, text);
 
             QObject::connect(reply, &QNetworkReply::finished, &app,
-                [reply, busy, isSpeaking, &voicevox, selectedSpeakerId]() { // ★selectedSpeakerIdをキャプチャ
+                [reply, busy, isSpeaking, &voicevox, selectedSpeakerId]() {
                     const QByteArray data = reply->readAll();
                     const auto err = reply->error();
                     const QString errStr = reply->errorString();
@@ -254,20 +243,22 @@ int main(int argc, char* argv[]) {
                     const QString answer = doc.object().value("response").toString();
                     qDebug().noquote() << "[Ollama] " << answer;
 
-                    // ★発話開始
                     *isSpeaking = true;
                     voicevox.speak(answer, selectedSpeakerId);
                 });
         });
-    qDebug() << "\n喋ってみてください... (Ctrl+Cで終了)";
 
+    // 10. 再生終了後のクールダウン処理
     QObject::connect(&voicevox, &VoicevoxClient::speakFinished, &app, [isSpeaking]() {
-        qDebug() << "再生終了。残響クールダウン中(2秒)...";
-        // 2秒待ってから次の入力を許可する
-        QTimer::singleShot(2000, [isSpeaking]() {
+        // AppConfigからクールダウン時間を取得して表示
+        qDebug() << QString("再生終了。残響クールダウン中(%1秒)...").arg(AppConfig::kPostSpeechCooldownMs / 1000.0);
+
+        QTimer::singleShot(AppConfig::kPostSpeechCooldownMs, [isSpeaking]() {
             *isSpeaking = false;
             qDebug() << "→ 次の発話を待機中...";
             });
         });
+
+    qDebug() << "\n喋ってみてください... (Ctrl+Cで終了)";
     return app.exec();
 }

@@ -176,8 +176,24 @@ QNetworkReply* OllamaClient::generateAsync(const QString& model, const QString& 
 
     QJsonObject payload;
     payload["model"] = model;
-    payload["prompt"] = prompt;
+
+    // マークダウンを禁止し、簡潔な口語で答えるように指示します。
+    QString systemInstruction =
+        "あなたは音声アシスタントです。以下のルールを厳守してください。\n"
+        "- 回答はマークダウン（**や#、箇条書きなど）を使わず、プレーンテキストで出力する。\n"
+        "- 回答は3文以内の簡潔な話し言葉で出力する。\n"
+        "- 前置きや挨拶は不要。\n\n"
+        "ユーザーの質問: ";
+
+    payload["prompt"] = systemInstruction + prompt;
     payload["stream"] = false;
+
+    // 長文を物理的に生成させないことで、応答時間と音声合成時間を短縮します。
+    QJsonObject options;
+    options["num_predict"] = 150; // 最大約150トークン（日本語で100〜150文字程度）に制限
+    // 必要に応じて温度（創造性）を下げると安定した回答になります
+    // options["temperature"] = 0.3; 
+    payload["options"] = options;
 
     return m_manager->post(request, QJsonDocument(payload).toJson());
 }
