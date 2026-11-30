@@ -182,6 +182,7 @@ QNetworkReply* OllamaClient::generateAsync(const QString& model, const QString& 
         "あなたは音声アシスタントです。以下のルールを厳守してください。\n"
         "- 回答はマークダウン（**や#、箇条書きなど）を使わず、プレーンテキストで出力する。\n"
         "- 回答は3文以内の簡潔な話し言葉で出力する。\n"
+        "- 誤字を修正して回答する。\n"
         "ユーザーの質問: ";
 
     payload["prompt"] = systemInstruction + prompt;

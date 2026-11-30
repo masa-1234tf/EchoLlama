@@ -18,6 +18,7 @@ class VoicevoxClient : public QObject
 {
     Q_OBJECT
 public:
+    static bool ensureEngineRunning();
     // 話者とスタイルの情報を保持する構造体
     struct SpeakerStyle {
         QString speakerName; // 例: "四国めたん"
@@ -49,7 +50,7 @@ private:
     QMediaPlayer* m_player;
     QAudioOutput* m_audioOutput;
     QTemporaryFile* m_tempFile;
-    const QUrl m_baseUrl{ "http://localhost:50021" };
+    const QUrl m_baseUrl{ "http://127.0.0.1:50021" };
 };
 
 #endif // VOICEVOXCLIENT_H

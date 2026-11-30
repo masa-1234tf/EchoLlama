@@ -8,7 +8,7 @@ namespace AppConfig {
 	bool checkModelFiles(QString* errorMessage);
     inline QString voicevoxExecutablePath() {
         return qEnvironmentVariable("VOICEVOX_PATH",
-            "C:/Users/Masataka/AppData/Local/Programs/VOICEVOX/VOICEVOX.exe");
+            "C:/Program Files/VOICEVOX/windows-directml/run.exe");
     }
     inline constexpr int kVoicevoxHealthCheckMs = 1000;
     inline constexpr int kVoicevoxStartupPollMs = 1500;

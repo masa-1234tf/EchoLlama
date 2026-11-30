@@ -38,7 +38,7 @@ add_executable(EchoLlama
  "src/OllamaClient.cpp"
  "include/VoicevoxClient.h" 
  "src/VoicevoxClient.cpp"
-)
+ "include/VoiceAssistant.h" "src/VoiceAssistant.cpp")
 
 target_link_libraries(EchoLlama PRIVATE
     Qt${QT_VERSION_MAJOR}::Core

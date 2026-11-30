@@ -46,6 +46,7 @@ QString WhisperTranscriber::transcribe(const std::vector<float>& pcmf32) {
     params.entropy_thold = 2.4f;
     params.logprob_thold = -1.0f;
     params.temperature = 0.0f;
+    params.beam_search.beam_size = 3;
 
     // Silero VAD
     params.vad = true;
