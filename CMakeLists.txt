@@ -131,3 +131,11 @@ if(WIN32)
     endif()
 
 endif()
+
+if(EXISTS "${VOICEVOX_SRC_DIR}")
+    add_custom_command(TARGET EchoLlama POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${VOICEVOX_DST_DIR}"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "${VOICEVOX_SRC_DIR}" "${VOICEVOX_DST_DIR}"
+        COMMENT "Copying VOICEVOX engine to output directory..."
+    )
+endif()

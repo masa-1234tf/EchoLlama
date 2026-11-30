@@ -1,14 +1,16 @@
 #pragma once
+#include <QCoreApplication>
 #include <QString>
 
 namespace AppConfig {
-	QString whisperModelPath();
-	QString vadModelPath();
+    QString whisperModelPath();
+    QString vadModelPath();
 
-	bool checkModelFiles(QString* errorMessage);
+    bool checkModelFiles(QString* errorMessage);
     inline QString voicevoxExecutablePath() {
-        return qEnvironmentVariable("VOICEVOX_PATH",
-            "C:/Program Files/VOICEVOX/windows-directml/run.exe");
+        const QString defaultPath = QCoreApplication::applicationDirPath()
+            + "/VOICEVOX/windows-directml/run.exe";
+        return qEnvironmentVariable("VOICEVOX_PATH", defaultPath);
     }
     inline constexpr int kVoicevoxHealthCheckMs = 1000;
     inline constexpr int kVoicevoxStartupPollMs = 1500;
