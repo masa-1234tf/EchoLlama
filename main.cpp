@@ -7,6 +7,7 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QUrl>
+#include <QIcon> 
 #include <iostream>
 #include <string>
 
@@ -73,6 +74,7 @@ namespace {
 } // namespace
 
 int main(int argc, char* argv[]) {
+    //QIcon appIcon(":/echo_llama.ico");
     QCoreApplication app(argc, argv);
 
     // 0. VOICEVOX ENGINE

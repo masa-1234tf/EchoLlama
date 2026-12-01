@@ -10,8 +10,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # --- Qt の検出（Qt6 優先、Qt5 フォールバック） ---
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core LinguistTools Multimedia)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core LinguistTools Multimedia)
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core LinguistTools Multimedia Svg)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core LinguistTools Multimedia Svg)
 
 # --- whisper.cpp をサブディレクトリとして取り込む ---
 # whisper / ggml / ggml-base / ggml-cpu などのターゲットが生成される
@@ -38,7 +38,10 @@ add_executable(EchoLlama
  "src/OllamaClient.cpp"
  "include/VoicevoxClient.h" 
  "src/VoicevoxClient.cpp"
- "include/VoiceAssistant.h" "src/VoiceAssistant.cpp")
+ "include/VoiceAssistant.h" 
+ "src/VoiceAssistant.cpp"
+
+)
 
 target_link_libraries(EchoLlama PRIVATE
     Qt${QT_VERSION_MAJOR}::Core
@@ -139,3 +142,4 @@ if(EXISTS "${VOICEVOX_SRC_DIR}")
         COMMENT "Copying VOICEVOX engine to output directory..."
     )
 endif()
+
