@@ -1,17 +1,18 @@
-# Ollama���A���^�C���g�[�N
+# Ollamaリアルタイムトーク
 
-## �T�v
-�}�C�N�����𕶎��N�������AOllama��API�𗘗p���𓚂�VOICEVOX�œǂݏグ�郊�A���^�C���g�[�N�A�v���P�[�V�����ł��B
+## 概要
+マイク音声を文字起こしし、OllamaのAPIを利用し解答をVOICEVOXで読み上げるリアルタイムトークアプリケーションです。
 
-### �O�����
--  NVIDIA CUDA Toolkit ���C���X�g�[������Ă��邱�� (https://developer.nvidia.com/cuda/toolkit)
-- Ollama��API�L�[���擾���Ă��邱�� (https://ollama.com/)
-- VOICEVOX���C���X�g�[������Ă��邱�� (https://github.com/VOICEVOX/voicevox_engine/releases)
+### 前提条件
+-  NVIDIA CUDA Toolkit がインストールされていること (https://developer.nvidia.com/cuda/toolkit)
+- OllamaのAPIキーを取得していること (https://ollama.com/)
+- VOICEVOXがインストールされていること (https://github.com/VOICEVOX/voicevox_engine/releases)
 
-### �g����
-1. �}�C�N�̐ڑ��ƑI�������܂��B
-2. Ollama�̃��f����I�����܂��B
-3. �I�������}�C�N�ɒ���܂��B
-4. Ollama��API��ʂ��ĉ�������������AVOICEVOX�œǂݏグ���܂��B
+### 使い方
+1. マイクの接続と選択をします。
+2. Ollamaのモデルを選択します。
+3. VoiceVoxのキャラクターを選択します。
+4. 選択したマイクに喋ります。
+5. OllamaのAPIを通じて応答が生成され、VOICEVOXで読み上げられます。
 
 
