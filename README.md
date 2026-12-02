@@ -5,7 +5,7 @@
 
 ### 前提条件
 -  NVIDIA CUDA Toolkit がインストールされていること (https://developer.nvidia.com/cuda/toolkit)
-- OllamaのAPIキーを取得していること (https://ollama.com/)
+- Ollamaをインストールしていること (https://ollama.com/)
 - VOICEVOXがインストールされていること (https://github.com/VOICEVOX/voicevox_engine/releases)
 
 ### 使い方
