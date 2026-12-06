@@ -1,0 +1,79 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-Debug-dc535cfa4c57542aad5f.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.16"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"name" : "Debug",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "EchoLlama",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "EchoLlama::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-EchoLlama-Debug-1f40b95f997b9d200368.json",
+					"name" : "EchoLlama",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "EchoLlama_autogen::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-EchoLlama_autogen-Debug-50371a64391c0a8012e6.json",
+					"name" : "EchoLlama_autogen",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "EchoLlama_autogen_timestamp_deps::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-EchoLlama_autogen_timestamp_deps-Debug-6781179d1f99cbcfa17a.json",
+					"name" : "EchoLlama_autogen_timestamp_deps",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "C:/programing_file/EchoLlama/build/Desktop_Qt_6_8_0_MinGW_64_bit-Debug",
+		"source" : "C:/programing_file/EchoLlama"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 7
+	}
+}

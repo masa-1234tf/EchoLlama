@@ -1,0 +1,115 @@
+cmake_minimum_required(VERSION 3.16)
+
+project(EchoLlama LANGUAGES CXX)
+
+set(CMAKE_AUTOUIC ON)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# --- Qt の検出（Qt6 優先、Qt5 フォールバック） ---
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core LinguistTools Multimedia)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core LinguistTools Multimedia)
+
+# --- whisper.cpp をサブディレクトリとして取り込む ---
+# whisper / ggml / ggml-base / ggml-cpu などのターゲットが生成される
+# --- CUDA設定 ---
+set(GGML_CUDA ON CACHE BOOL "Enable CUDA backend" FORCE)
+set(CMAKE_CUDA_ARCHITECTURES 86)
+# --- whisper.cpp ---
+add_subdirectory(third_party/whisper.cpp)
+# --- 翻訳ファイル ---
+set(TS_FILES EchoLlama_ja_JP.ts)
+
+# --- 実行ファイル ---
+add_executable(EchoLlama
+    main.cpp
+    # 自分のソースをここに追加
+)
+
+target_link_libraries(EchoLlama PRIVATE
+    Qt${QT_VERSION_MAJOR}::Core
+    Qt${QT_VERSION_MAJOR}::Multimedia
+    whisper            # whisper.cpp 本体（ggml 群は依存として連鎖リンクされる）
+)
+
+# --- 翻訳の生成 ---
+if(COMMAND qt_add_translations)
+    # Qt6 推奨 API
+    qt_add_translations(EchoLlama TS_FILES ${TS_FILES})
+elseif(COMMAND qt_create_translation)
+    qt_create_translation(QM_FILES ${CMAKE_SOURCE_DIR} ${TS_FILES})
+    add_dependencies(EchoLlama ${QM_FILES})
+elseif(COMMAND qt5_create_translation)
+    qt5_create_translation(QM_FILES ${CMAKE_SOURCE_DIR} ${TS_FILES})
+    add_dependencies(EchoLlama ${QM_FILES})
+endif()
+
+# --- インストール ---
+include(GNUInstallDirs)
+install(TARGETS EchoLlama
+    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+)
+# whisper.cpp のビルドディレクトリから DLL を探してコピーする
+add_custom_command(TARGET EchoLlama POST_BUILD
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/models"
+        "$<TARGET_FILE_DIR:EchoLlama>/models"
+    COMMENT "Copying models directory to output directory"
+)
+
+# 2. Qt の DLL をコピー (windeployqt を使用)
+if(WIN32)
+    # Qt の qmake の場所から windeployqt を探す
+    get_target_property(QT_QMAKE_EXECUTABLE Qt${QT_VERSION_MAJOR}::qmake IMPORTED_LOCATION)
+    get_filename_component(QT_BIN_DIR "${QT_QMAKE_EXECUTABLE}" DIRECTORY)
+    find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "${QT_BIN_DIR}")
+
+    if(WINDEPLOYQT_EXECUTABLE)
+        add_custom_command(TARGET EchoLlama POST_BUILD
+            COMMAND "${WINDEPLOYQT_EXECUTABLE}"
+                --no-translations  
+                $<TARGET_FILE:EchoLlama>
+            COMMENT "Deploying Qt DLLs using windeployqt"
+        )
+    else()
+        message(WARNING "windeployqt が見つかりませんでした。手動で Qt の DLL を配置してください。")
+    endif()
+endif()
+# --- DLL自動コピー ---
+if(WIN32)
+
+    # 通常のリンク依存DLL
+    add_custom_command(TARGET EchoLlama POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_RUNTIME_DLLS:EchoLlama>
+            $<TARGET_FILE_DIR:EchoLlama>
+        COMMAND_EXPAND_LISTS
+        COMMENT "Copying runtime DLLs"
+    )
+
+    # CUDAバックエンドとその依存DLL
+    if(TARGET ggml-cuda)
+
+        add_custom_command(TARGET EchoLlama POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                "$<TARGET_FILE:ggml-cuda>"
+                "$<TARGET_FILE_DIR:EchoLlama>"
+            COMMAND_EXPAND_LISTS
+            COMMENT "Copying CUDA backend"
+        )
+
+        add_custom_command(TARGET EchoLlama POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                $<TARGET_RUNTIME_DLLS:ggml-cuda>
+                "$<TARGET_FILE_DIR:EchoLlama>"
+            COMMAND_EXPAND_LISTS
+            COMMENT "Copying CUDA dependencies"
+        )
+
+    endif()
+
+endif()
