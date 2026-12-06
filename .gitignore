@@ -362,7 +362,19 @@ MigrationBackup/
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
 
-# third_party
-models/
-third_party/
+# --- 外部依存・大容量ファイル ---
+# ディレクトリの中身は無視しつつ、存在を示す .gitkeep / README のみ追跡する
 
+# models/: 大容量バイナリを配置する場所
+models/*
+!models/.gitkeep
+!models/README.md
+
+# third_party/: 外部ソースを配置する場所
+third_party/*
+!third_party/.gitkeep
+!third_party/README.md
+
+# ただし submodule を使う場合、submodule のエントリは .gitmodules 側で管理されるため
+# 以下のように whisper.cpp だけ明示的に除外してもよい
+# !third_party/whisper.cpp

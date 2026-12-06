@@ -22,7 +22,9 @@ set(CMAKE_CUDA_ARCHITECTURES 86)
 add_subdirectory(third_party/whisper.cpp)
 # --- 翻訳ファイル ---
 set(TS_FILES EchoLlama_ja_JP.ts)
-
+# VOICEVOXのコピー元とコピー先のディレクトリを設定
+set(VOICEVOX_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/VOICEVOX/windows-directml")
+set(VOICEVOX_DST_DIR "$<TARGET_FILE_DIR:EchoLlama>/VOICEVOX/windows-directml")
 # --- 実行ファイル ---
 add_executable(EchoLlama
     main.cpp
@@ -144,4 +146,5 @@ if(EXISTS "${VOICEVOX_SRC_DIR}")
         COMMENT "Copying VOICEVOX engine to output directory..."
     )
 endif()
+
 
