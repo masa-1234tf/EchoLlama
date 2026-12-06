@@ -1,4 +1,4 @@
-# Ollamaリアルタイムトーク
+# OllamaリアルタイムトークEchoLlana
 
 ## 概要
 マイク音声を文字起こしし、OllamaのAPIを利用し解答をVOICEVOXで読み上げるリアルタイムトークアプリケーションです。
