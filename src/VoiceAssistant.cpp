@@ -84,6 +84,7 @@ void VoiceAssistant::onTranscriptionReady(const QString& text)
     m_ollamaDone = false;
     m_speakDone = false;
     m_speakStartedAny = false;
+    m_hadContent = false;
     m_currentSentence.clear();
     m_ollamaBytes.clear();
 
@@ -166,9 +167,38 @@ void VoiceAssistant::flushSentence()
 
 void VoiceAssistant::enqueueSentence(const QString& sentence)
 {
+    m_hadContent = true;                   // ← 追加: 文が来たことを記録
+
+    if (m_speakerId < 0) {
+        // 音声合成なしモード: コンソールに表示するだけ
+        qDebug().noquote() << "[Assistant]" << sentence;
+        return;
+    }
+
     qDebug().noquote() << "[VOICEVOX]" << sentence;
     m_speakStartedAny = true;
     m_voicevox.speak(sentence, m_speakerId);
+    if (!m_speakStartedAny) {
+        if (!m_hadContent) {
+            // 本当に空の応答
+            qWarning() << "[Ollama] 応答が空でした。";
+            m_state = State::Idle;
+            return;
+        }
+        // 無音モードで文は来た（表示済み）→ クールダウンして次へ
+        m_state = State::CoolingDown;
+        QTimer::singleShot(AppConfig::kPostSpeechCooldownMs, this, [this]() {
+            if (m_state != State::CoolingDown) return;
+            m_state = State::Idle;
+            m_pipeline.resume();   // 無音モードでは pause されていないが害なし
+            qDebug() << "→ 次の発話を待機中...";
+            });
+        return;
+    }
+
+    // 「もう文は来ない」を通知 → キュー全消化で speakFinished が発火する
+    m_voicevox.finishInput();
+    maybeFinishSession();
 }
 
 void VoiceAssistant::onOllamaStreamFinished()

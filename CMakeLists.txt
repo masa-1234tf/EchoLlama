@@ -10,8 +10,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # --- Qt の検出（Qt6 優先、Qt5 フォールバック） ---
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core LinguistTools Multimedia)
-find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core LinguistTools Multimedia)
+find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core LinguistTools Multimedia Svg)
+find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core LinguistTools Multimedia Svg)
 
 # --- whisper.cpp をサブディレクトリとして取り込む ---
 # whisper / ggml / ggml-base / ggml-cpu などのターゲットが生成される
@@ -27,14 +27,30 @@ set(TS_FILES EchoLlama_ja_JP.ts)
 add_executable(EchoLlama
     main.cpp
     # 自分のソースをここに追加
+ "src/AppConfig.cpp" 
+ "src/WhisperTranscriber.cpp" 
+ "include/WhisperTranscriber.h" 
+ "include/AudioCapture.h" 
+ "src/AudioCapture.cpp" 
+ "include/SpeechPipeline.h" 
+ "src/SpeechPipeline.cpp" 
+ "include/OllamaClient.h" 
+ "src/OllamaClient.cpp"
+ "include/VoicevoxClient.h" 
+ "src/VoicevoxClient.cpp"
+ "include/VoiceAssistant.h" 
+ "src/VoiceAssistant.cpp"
+
 )
 
 target_link_libraries(EchoLlama PRIVATE
     Qt${QT_VERSION_MAJOR}::Core
     Qt${QT_VERSION_MAJOR}::Multimedia
-    whisper            # whisper.cpp 本体（ggml 群は依存として連鎖リンクされる）
+    whisper            
 )
-
+if (MSVC)
+    add_compile_options(/utf-8)
+endif()
 # --- 翻訳の生成 ---
 if(COMMAND qt_add_translations)
     # Qt6 推奨 API
@@ -49,6 +65,10 @@ endif()
 
 # --- インストール ---
 include(GNUInstallDirs)
+# ヘッダーファイルの検索パス
+target_include_directories(EchoLlama PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
 install(TARGETS EchoLlama
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
@@ -61,6 +81,9 @@ add_custom_command(TARGET EchoLlama POST_BUILD
     COMMENT "Copying models directory to output directory"
 )
 
+if (MSVC)
+    add_compile_options(/utf-8 /source-charset:utf-8 /execution-charset:utf-8)
+endif()
 # 2. Qt の DLL をコピー (windeployqt を使用)
 if(WIN32)
     # Qt の qmake の場所から windeployqt を探す
@@ -113,3 +136,12 @@ if(WIN32)
     endif()
 
 endif()
+
+if(EXISTS "${VOICEVOX_SRC_DIR}")
+    add_custom_command(TARGET EchoLlama POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${VOICEVOX_DST_DIR}"
+        COMMAND ${CMAKE_COMMAND} -E copy_directory "${VOICEVOX_SRC_DIR}" "${VOICEVOX_DST_DIR}"
+        COMMENT "Copying VOICEVOX engine to output directory..."
+    )
+endif()
+

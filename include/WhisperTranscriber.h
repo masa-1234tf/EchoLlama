@@ -4,7 +4,7 @@
 #include <vector>
 #include "whisper.h"
 
-// whisper_context �̎����� RAII �ŊǗ����A���_ API ���܂Ƃ߂�B
+// whisper_context を RAII で管理する薄いラッパー。API を簡潔に扱う。
 class WhisperTranscriber {
 public:
     WhisperTranscriber() = default;
@@ -16,11 +16,11 @@ public:
     bool load(const QString& modelPath, const QString& vadModelPath);
     bool isLoaded() const { return m_ctx != nullptr; }
 
-    // pcmf32 ([-1,1] float) �� Whisper �ɓ����ĕ������Ԃ��B��Ȃ�󕶎��B
+    // pcmf32 ([-1,1] float) を Whisper に渡して文字起こしする。空文字列を返す場合あり。
     QString transcribe(const std::vector<float>& pcmf32);
 
 private:
     whisper_context* m_ctx = nullptr;
-    // whisper_full_params.vad_model_path (const char*) �̐����ۏؗp�B
+    // whisper_full_params.vad_model_path (const char*) として参照されるために保持。
     QByteArray m_vadModelPath;
 };

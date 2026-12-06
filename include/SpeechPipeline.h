@@ -5,12 +5,13 @@
 class QIODevice;
 class WhisperTranscriber;
 
-// QIODevice ���痈�� PCM ���o�b�t�@�����O���A�������l���B�Ő��_���񂷁B
+// QIODevice から流れてくる PCM を一定バッファサイズごとに区切って
+// WhisperTranscriber に渡すパイプライン。
 class SpeechPipeline : public QObject {
     Q_OBJECT
 public:
     explicit SpeechPipeline(WhisperTranscriber& transcriber,
-        int targetBufferSize = 96000, // ��3�b (16k * 2byte)
+        int targetBufferSize = 96000, //  約3秒 (16k * 2byte)
         QObject* parent = nullptr);
 
     void attach(QIODevice* stream);

@@ -1,250 +1,163 @@
 ﻿#include <QCoreApplication>
-#include <QMediaDevices>
-#include <QAudioSource>
-#include <QAudioDevice>
-#include <QFile>
 #include <QDebug>
-#include <QDir>
-#include <QTextStream>
-#include <vector>
-#include <cmath>
-#include "whisper.h"
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QNetworkAccessManager>
+#include <QNetworkReply>
+#include <QNetworkRequest>
+#include <QUrl>
+#include <QIcon> 
+#include <iostream>
+#include <string>
+#include <QThread>
 
-// ========================================================================
-// 1. 音声入力デバイスの選択
-// ========================================================================
-QAudioDevice selectAudioDevice() {
-    const QList<QAudioDevice> inputs = QMediaDevices::audioInputs();
-    QAudioDevice defaultDevice = QMediaDevices::defaultAudioInput();
+#include "AppConfig.h"
+#include "AudioCapture.h"
+#include "OllamaClient.h"
+#include "SpeechPipeline.h"
+#include "VoiceAssistant.h"
+#include "VoicevoxClient.h"
+#include "WhisperTranscriber.h"
 
-    if (inputs.isEmpty()) {
-        qCritical() << "利用可能な音声入力デバイスが見つかりません。";
-        return QAudioDevice();
+namespace {
+
+    QString selectOllamaModel(OllamaClient& ollama) {
+        QStringList models;
+        for (int attempt = 0; attempt < AppConfig::kOllamaRetryCount; ++attempt) {
+            models = ollama.listModels();
+            if (!models.isEmpty()) break;
+
+            qWarning().noquote()
+                << QString("モデル一覧の取得に失敗 (試行 %1/%2)、リトライします...")
+                .arg(attempt + 1)
+                .arg(AppConfig::kOllamaRetryCount);
+            if (attempt + 1 < AppConfig::kOllamaRetryCount)
+                QThread::msleep(AppConfig::kOllamaRetryBaseDelayMs * (attempt + 1));
+        }
+
+        if (models.isEmpty()) {
+            qWarning() << "利用可能な Ollama モデルが見つかりません。";
+            return {};
+        }
+        if (models.isEmpty()) {
+            qWarning() << "利用可能な Ollama モデルが見つかりません。";
+            return {};
+        }
+        qDebug() << "\n利用可能なモデル:";
+        for (int i = 0; i < models.size(); ++i)
+            qDebug().noquote() << QString("  %1) %2").arg(i + 1).arg(models.at(i));
+
+        qDebug() << "使用するモデルの番号を入力してください: ";
+        std::cout << std::flush;
+
+        std::string line;
+        if (!std::getline(std::cin, line)) return {};
+        bool ok = false;
+        const int idx = QString::fromLocal8Bit(line.c_str()).trimmed().toInt(&ok) - 1;
+        if (!ok || idx < 0 || idx >= models.size()) {
+            qCritical() << "無効な選択です。";
+            return {};
+        }
+        return models.at(idx);
     }
 
-    for (int i = 0; i < inputs.size(); ++i) {
-        bool isDefault = (inputs[i] == defaultDevice);
-        qDebug() << i << ":" << inputs[i].description() << "default:" << (isDefault ? "Yes" : "No");
+    int selectSpeaker(VoicevoxClient& voicevox) {
+        const auto speakers = voicevox.listSpeakers();
+        if (speakers.isEmpty()) {
+            qWarning() << "利用可能なVOICEVOX話者が見つかりません (http://localhost:50021)。";
+            return -1;
+        }
+        qDebug() << "\n利用可能な話者:";
+        for (int i = 0; i < speakers.size(); ++i)
+            qDebug().noquote() << QString("  %1) %2 - %3 (ID: %4)")
+            .arg(i + 1).arg(speakers.at(i).speakerName)
+            .arg(speakers.at(i).styleName).arg(speakers.at(i).styleId);
+
+        qDebug() << "使用する話者の番号を入力してください: ";
+        std::cout << std::flush;
+
+        std::string line;
+        if (!std::getline(std::cin, line)) return -1;
+        bool ok = false;
+        const int idx = QString::fromLocal8Bit(line.c_str()).trimmed().toInt(&ok) - 1;
+        if (!ok || idx < 0 || idx >= speakers.size()) {
+            qCritical() << "無効な選択です。";
+            return -1;
+        }
+        return speakers.at(idx).styleId;
     }
 
-    QTextStream qin(stdin);
-    qDebug() << "使用するデバイスの番号を入力してください (0 - " << inputs.size() - 1 << "): ";
-    QString inputStr = qin.readLine();
+} // namespace
 
-    bool ok = false;
-    int selectedIndex = inputStr.toInt(&ok);
-    if (!ok || selectedIndex < 0 || selectedIndex >= inputs.size()) {
-        qCritical() << "無効な番号が入力されました。";
-        return QAudioDevice();
+int main(int argc, char* argv[]) {
+    //QIcon appIcon(":/echo_llama.ico");
+    QCoreApplication app(argc, argv);
+
+    // 1. Ollama モデル選択 + 接続テスト
+    if (!OllamaClient::ensureRunning()) return 1;
+    OllamaClient ollama;
+    const QString model = selectOllamaModel(ollama);
+    if (model.isEmpty()) return 1;
+    qDebug().noquote() << "選択されたモデル:" << model;
+
+    QString err;
+    if (!ollama.testConnection(model, &err)) {
+        qCritical().noquote() << "Ollama 接続テスト失敗:" << err;
+        return 1;
     }
 
-    QAudioDevice selectedDevice = inputs[selectedIndex];
-    qDebug() << "\n【選択されたデバイス】";
-    qDebug() << "番号:" << selectedIndex;
-    qDebug() << "説明:" << selectedDevice.description();
-    qDebug() << "ID/システム名:" << selectedDevice.id();
-    return selectedDevice;
-}
+    // 0. VOICEVOX ENGINE
+    VoicevoxClient voicevox;
+    int speakerId = -1;
+    if (VoicevoxClient::ensureEngineRunning()) {
+        voicevox.warmup();
+        speakerId = selectSpeaker(voicevox);
+        if (speakerId < 0) {
+            qCritical() << "話者の選択に失敗しました。終了します。";
+            return 1;
+        }
+    }
+    else {
+        qWarning() << "==================================================================";
+        qWarning() << "VOICEVOX が起動していないため、音声合成なしで動作します。";
+        qWarning() << "応答テキストはコンソールに表示されますが、読み上げは行われません。";
+        qWarning() << "読み上げを有効にするには、VOICEVOX ENGINE を起動してください。";
+        qWarning() << "==================================================================";
+    }
+    // 3. モデルファイル
+    if (!AppConfig::checkModelFiles(&err)) {
+        qCritical().noquote() << err;
+        return 1;
+    }
 
-// ========================================================================
-// 2. オーディオフォーマットの決定
-// ========================================================================
-QAudioFormat determineAudioFormat(const QAudioDevice& device) {
+    // 4. 入力デバイス・フォーマット
+    const QAudioDevice device = AudioCapture::selectDeviceFromStdin();
+    if (device.isNull()) return 1;
+
     QAudioFormat format;
-    format.setSampleRate(16000);
-    format.setChannelCount(1);
-    format.setSampleFormat(QAudioFormat::Int16);
+    if (!AudioCapture::determineFormat(device, &format))
+        return 1;   // ← 明示的にエラー終了
 
-    if (!device.isFormatSupported(format)) {
-        format = device.preferredFormat();
-        qWarning() << "16kHz mono Int16 not supported, falling back to:" << format;
+    // 5. Whisper
+    WhisperTranscriber transcriber;
+    if (!transcriber.load(AppConfig::whisperModelPath(), AppConfig::vadModelPath()))
+        return 1;
+
+    // 6. 入力ストリーム + パイプライン
+    AudioCapture capture;
+    if (!capture.start(device, format, &app)) return 1;
+
+    SpeechPipeline pipeline(transcriber);
+    pipeline.attach(capture.stream());
+
+    // 7. アシスタント
+    VoiceAssistant assistant(ollama, voicevox, pipeline, model, speakerId);
+    if (speakerId < 0) {
+        qDebug() << "\n喋ってみてください... (音声合成なしモード, Ctrl+C で終了)";
     }
     else {
-        qDebug() << "指定したフォーマットはサポートされています。";
+        qDebug() << "\n喋ってみてください... (Ctrl+C で終了)";
     }
-    return format;
-}
-
-// ========================================================================
-// 3. モデルパス
-// ========================================================================
-QString getModelPath() {
-    return QDir(QCoreApplication::applicationDirPath())
-        .filePath("models/ggml-large-v3-turbo.bin");
-}
-
-QString getVadModelPath() {
-    return QDir(QCoreApplication::applicationDirPath())
-        .filePath("models/ggml-silero-v5.1.2.bin");
-}
-
-// ========================================================================
-// 4. Whisperモデルの初期化
-// ========================================================================
-whisper_context* initWhisperContext(const QString& modelPath) {
-    whisper_context_params cparams = whisper_context_default_params();
-    cparams.use_gpu = true;
-    whisper_context* ctx = whisper_init_from_file_with_params(
-        modelPath.toUtf8().constData(), cparams);
-    if (!ctx) {
-        qCritical() << "モデルの読み込みに失敗:" << modelPath;
-    }
-    else {
-        qDebug() << "Whisperモデルの読み込みに成功しました。";
-    }
-    return ctx;
-}
-
-// ========================================================================
-// 5. オーディオソースの生成と開始
-// ========================================================================
-QAudioSource* createAudioSource(const QAudioDevice& device,
-    const QAudioFormat& format,
-    QObject* parent,
-    QIODevice** outStream) {
-    QAudioSource* source = new QAudioSource(device, format, parent);
-    QIODevice* stream = source->start();
-    if (!stream) {
-        qCritical() << "オーディオストリームの開始に失敗しました。";
-        delete source;
-        if (outStream) *outStream = nullptr;
-        return nullptr;
-    }
-    if (outStream) *outStream = stream;
-    return source;
-}
-
-// ========================================================================
-// 6. Int16 → float 変換
-// ========================================================================
-std::vector<float> convertToFloat(const QByteArray& buffer) {
-    const int numSamples = buffer.size() / sizeof(int16_t);
-    const int16_t* pcmData = reinterpret_cast<const int16_t*>(buffer.constData());
-    std::vector<float> pcmf32(numSamples);
-    for (int i = 0; i < numSamples; ++i) {
-        pcmf32[i] = static_cast<float>(pcmData[i]) / 32768.0f;
-    }
-    return pcmf32;
-}
-
-// ========================================================================
-// 7. Whisperによる推論とテキスト抽出（Silero VAD 有効）
-// ========================================================================
-QString transcribeAudio(whisper_context* ctx, const std::vector<float>& pcmf32) {
-    whisper_full_params params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY);
-    params.language = "ja";
-    params.no_context = true;
-    params.print_progress = false;
-    params.n_threads = 4;
-    params.no_timestamps = true;
-    params.suppress_nst = true;
-    params.suppress_blank = true;
-    params.no_speech_thold = 0.6f;
-    params.entropy_thold = 2.4f;
-    params.logprob_thold = -1.0f;
-    params.temperature = 0.0f;
-
-    // ---- Silero VAD の有効化 ----
-    // vad_model_path は const char* を保持する。
-    // QByteArray の一時オブジェクトの constData() を渡すと、
-    // フルエクスプレッション終了時に解放されダングリングポインタになる。
-    // static にして whisper_full 実行中ずっと有効な領域を指すようにする。
-    static const QByteArray vadModelPath = getVadModelPath().toUtf8();
-    params.vad = true;
-    params.vad_model_path = vadModelPath.constData();
-
-    params.vad_params.threshold = 0.5f;   // 音声確率のしきい値
-    params.vad_params.min_speech_duration_ms = 250;    // 最小音声区間長
-    params.vad_params.min_silence_duration_ms = 100;    // 音声分割の無音長
-    params.vad_params.speech_pad_ms = 30;     // 前後のパディング
-
-    if (whisper_full(ctx, params, pcmf32.data(), pcmf32.size()) != 0) {
-        qWarning() << "Whisper推論に失敗しました。";
-        return QString();
-    }
-
-    const int n_segments = whisper_full_n_segments(ctx);
-    QString recognizedText;
-    for (int i = 0; i < n_segments; ++i) {
-        recognizedText += QString::fromUtf8(whisper_full_get_segment_text(ctx, i));
-    }
-    return recognizedText.trimmed();
-}
-
-// ========================================================================
-// 8. 1チャンク分の処理（変換 → 推論 → 出力）
-//    VAD は Whisper 側で実行されるため、RMS ベースの事前判定は不要。
-// ========================================================================
-void processAudioChunk(const QByteArray& buffer, whisper_context* ctx) {
-    std::vector<float> pcmf32 = convertToFloat(buffer);
-    QString recognizedText = transcribeAudio(ctx, pcmf32);
-    if (!recognizedText.isEmpty()) {
-        qDebug().noquote() << "\n[文字起こし結果]:" << recognizedText;
-    }
-}
-
-// ========================================================================
-// 9. オーディオストリームの処理接続
-// ========================================================================
-void setupAudioProcessing(QIODevice* audioStream, whisper_context* ctx) {
-    const int targetBufferSize = 96000; // 約3秒分 (16kHz * 2bytes)
-    auto* audioBuffer = new QByteArray();
-
-    QObject::connect(audioStream, &QIODevice::readyRead,
-        [audioStream, audioBuffer, targetBufferSize, ctx]() {
-            audioBuffer->append(audioStream->readAll());
-            if (audioBuffer->size() >= targetBufferSize) {
-                processAudioChunk(*audioBuffer, ctx);
-                audioBuffer->clear();
-            }
-        });
-
-    QObject::connect(audioStream, &QObject::destroyed,
-        [audioBuffer]() { delete audioBuffer; });
-}
-
-// ========================================================================
-// メイン関数
-// ========================================================================
-int main(int argc, char* argv[])
-{
-    QCoreApplication a(argc, argv);
-
-    // 1. デバイス選択
-    QAudioDevice selectedDevice = selectAudioDevice();
-    if (selectedDevice.isNull()) return 1;
-
-    // 2. フォーマット決定
-    QAudioFormat format = determineAudioFormat(selectedDevice);
-
-    // 3. モデルファイルの存在チェック
-    if (!QFile::exists(getModelPath())) {
-        qCritical() << "Whisperモデルが見つかりません:" << getModelPath();
-        return 1;
-    }
-    if (!QFile::exists(getVadModelPath())) {
-        qCritical() << "VADモデルが見つかりません:" << getVadModelPath();
-        return 1;
-    }
-
-    // 4. Whisperモデル初期化
-    whisper_context* ctx = initWhisperContext(getModelPath());
-    if (!ctx) return 1;
-
-    // 5. オーディオ入力開始
-    QIODevice* audioStream = nullptr;
-    QAudioSource* audioSource = createAudioSource(selectedDevice, format, &a, &audioStream);
-    if (!audioSource) {
-        whisper_free(ctx);
-        return 1;
-    }
-
-    // 6. コールバック設定
-    setupAudioProcessing(audioStream, ctx);
-
-    qDebug() << "\n喋ってみてください... (Ctrl+Cで終了)";
-    int ret = a.exec();
-
-    whisper_free(ctx);
-    return ret;
+    return app.exec();
 }

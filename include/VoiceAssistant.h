@@ -48,4 +48,5 @@ private:
     bool           m_ollamaDone = false;
     bool           m_speakDone = false;
     bool           m_speakStartedAny = false;
+    bool           m_hadContent = false;
 };

@@ -228,7 +228,7 @@ QNetworkReply* OllamaClient::generateAsync(const QString& model, const QString& 
 
     payload["prompt"] = systemInstruction + prompt;
     payload["stream"] = stream;
-    // ★ 追加: モデルを保持して次回のコールドロードを防ぐ
+    // モデルを保持して次回のコールドロードを防ぐ
     payload["keep_alive"] = QString::number(AppConfig::kOllamaKeepAliveMinutes) + "m";
 
     QJsonObject options;

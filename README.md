@@ -24,3 +24,4 @@
 - CMake 3.16 à»è„
 - Qt 6 (Core, Multimedia, LinguistTools, Svg)
 - CUDA Toolkit
+

@@ -3,13 +3,14 @@
 
 #include <QObject>
 #include <QNetworkAccessManager>
+#include <QStringList>
+#include <QEventLoop>
+#include <QTimer>
 #include <QNetworkReply>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
-#include <QStringList>
-#include <QEventLoop>
-#include <QTimer>
+#include <QJsonParseError>
 
 class OllamaClient : public QObject
 {

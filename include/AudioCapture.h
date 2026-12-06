@@ -6,7 +6,7 @@
 class QAudioSource;
 class QIODevice;
 
-// �f�o�C�X�I���� QAudioSource �̃��C�t�T�C�N���Ǘ��B
+// デバイス入力を QAudioSource でキャプチャするクラス。
 class AudioCapture {
 public:
     AudioCapture() = default;
@@ -15,9 +15,10 @@ public:
     AudioCapture(const AudioCapture&) = delete;
     AudioCapture& operator=(const AudioCapture&) = delete;
 
-    // �W�����͂���Θb�I�Ƀf�o�C�X��I�ԁB�L�����Z������ null �f�o�C�X�B
+    // 標準入力からデバイスを選択する。キャンセルされた場合は null デバイスを返す。
     static QAudioDevice selectDeviceFromStdin();
     static QAudioFormat determineFormat(const QAudioDevice& device);
+    static bool determineFormat(const QAudioDevice& device, QAudioFormat* outFormat);
 
     bool start(const QAudioDevice& device, const QAudioFormat& format,
         QObject* parent = nullptr);

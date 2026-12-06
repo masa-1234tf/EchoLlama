@@ -33,13 +33,13 @@ public:
 
     QList<SpeakerStyle> listSpeakers(int timeoutMs = 5000);
 
-    // ���P�ʂŃL���[�ɒǉ��B���� �������Đ� �����B
+    // テキストをキューに追加する。順次再生される。複数回呼ぶと順番に読み上げる。
     void speak(const QString& text, int speakerId = 1);
 
-    // �u�������͗��Ȃ��v�ʒm�B�S�L���[������� speakFinished ��1�񔭉΁B
+    // 入力終了を通知する。全キューの再生終了後に speakFinished が一度だけ発火。
     void finishInput();
 
-    // �� �ǉ�: VOICEVOX�G���W�� + �I�[�f�B�I�f�o�C�X�̃E�H�[���A�b�v
+    // ウォームアップ: VOICEVOX エンジン + オーディオデバイスのウォームアップ
     void warmup(int timeoutMs = 5000);
 
 signals:
@@ -61,10 +61,10 @@ private:
 
     QNetworkAccessManager* m_manager;
     QAudioSink* m_audioSink = nullptr;
-    QBuffer                m_audioBuffer;   // �� QMediaPlayer/tempFile ��u��
+    QBuffer                m_audioBuffer;   // 未使用: QMediaPlayer/tempFile 用
 
-    QQueue<TextItem>   m_textQueue;   // �����҂�
-    QQueue<QByteArray> m_wavQueue;    // �Đ��҂�
+    QQueue<TextItem>   m_textQueue;   // テキスト待ちキュー
+    QQueue<QByteArray> m_wavQueue;    // WAV 待ちキュー
 
     bool m_synthesizing = false;
     bool m_playing = false;
