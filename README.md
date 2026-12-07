@@ -1,22 +1,24 @@
-# OllamaリアルタイムトークEchoLlana
+# リアルタイム音声対話アプリ EchoLlama (llama.cpp版)
 
 ## 概要
-マイク音声を文字起こしし、OllamaのAPIを利用し解答をVOICEVOXで読み上げるリアルタイムトークアプリケーションです。
+マイク音声を文字起こしし、ローカルに組み込まれた `llama.cpp` を用いて回答を生成し、VOICEVOXで読み上げるリアルタイムトークアプリケーションです。
+外部API（Ollama等）に依存せず、すべてローカル環境（インプロセス）で完結して動作します。
 
 ### 動作環境・前提条件
 - **GPU**: NVIDIA GPU（CUDA Toolkit がインストールされていること）
     - [NVIDIA CUDA Toolkit](https://developer.nvidia.com/cuda/toolkit) のインストールが必要です。
-- **Ollama**: ローカルでOllamaがインストールされ、起動していること。
-    - [Ollama](https://ollama.com/)をインストールし、事前に使用したいモデルをダウンロードしてください。
-    - 例: ターミナルで `ollama pull qwen2.5:7b` を実行
+- **Llamaモデル**: `llama.cpp` で動作する GGUF 形式のモデルファイルが必要です。
+    - [Hugging Face](https://huggingface.co/models?library=gguf) などから好みのモデル（例: `Llama-3.2-3B-Instruct-Q4_K_M.gguf` や `Qwen2.5-7B-Instruct-Q4_K_M.gguf`）をダウンロードし、アプリケーションの実行ディレクトリにある `models` フォルダ内に配置してください。
 - **VOICEVOX**: [VOICEVOX ENGINE](https://github.com/VOICEVOX/voicevox_engine/releases) がインストールされていること。
+    - アプリ起動時に自動で起動を試みます。
 - RTX 3070 以上のGPU（推奨）
+
 ### 使い方
-1. Ollamaのモデルを選択します。
-2. アプリ上で使用するマイクを選択します。
+1. アプリを起動すると、`models` フォルダ内の GGUF モデルの一覧が表示されるので、使用するモデルを選択します。
+2. 使用するマイク（音声入力デバイス）を選択します。
 3. VOICEVOXの話者（キャラクター）を選択します。
 4. マイクに向かって話しかけます。
-5. 音声が認識され、Ollamaが応答を生成し、VOICEVOXが読み上げます。
+5. 音声が認識され、LLMが応答を生成し、VOICEVOXが読み上げます。
 
 ### 開発者向け
 ソースコードからビルドする場合は、以下の環境が必要です。
@@ -25,4 +27,7 @@
 - Qt 6 (Core, Multimedia, LinguistTools, Svg)
 - CUDA Toolkit
 
-
+#### ビルド手順
+1. リポジトリをクローンします。`whisper.cpp` と `llama.cpp` をサブモジュールとして使用しているため、`--recursive` オプションを付けてください。
+   ```bash
+   git clone --recursive https://github.com/yourname/EchoLlama.git
