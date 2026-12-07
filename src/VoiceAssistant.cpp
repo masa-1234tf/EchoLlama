@@ -1,14 +1,11 @@
 ﻿#include "VoiceAssistant.h"
 
 #include <QDebug>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QJsonParseError>
-#include <QNetworkReply>
 #include <QTimer>
 
 #include "AppConfig.h"
-#include "OllamaClient.h"
+#include "LlamaClient.h"
+#include "LlamaStreamReply.h"
 #include "SpeechPipeline.h"
 #include "VoicevoxClient.h"
 
@@ -30,23 +27,20 @@ namespace {
 
 } // namespace
 
-VoiceAssistant::VoiceAssistant(OllamaClient& ollama,
+VoiceAssistant::VoiceAssistant(LlamaClient& llama,
     VoicevoxClient& voicevox,
     SpeechPipeline& pipeline,
-    QString model,
     int speakerId,
     QObject* parent)
     : QObject(parent)
-    , m_ollama(ollama)
+    , m_llama(llama)
     , m_voicevox(voicevox)
     , m_pipeline(pipeline)
-    , m_model(std::move(model))
     , m_speakerId(speakerId)
 {
     connect(&m_pipeline, &SpeechPipeline::transcriptionReady,
         this, &VoiceAssistant::onTranscriptionReady);
 
-    // 最初の speak() で WaitingOllama → Speaking に遷移
     connect(&m_voicevox, &VoicevoxClient::speakStarted, this, [this]() {
         if (m_state == State::WaitingOllama) {
             m_state = State::Speaking;
@@ -62,17 +56,15 @@ VoiceAssistant::VoiceAssistant(OllamaClient& ollama,
 
 VoiceAssistant::~VoiceAssistant()
 {
-    if (m_ollamaReply) {
-        m_ollamaReply->abort();
-        m_ollamaReply->deleteLater();
-        m_ollamaReply = nullptr;
+    if (m_llamaReply) {
+        m_llamaReply->deleteLater();
+        m_llamaReply = nullptr;
     }
 }
 
 void VoiceAssistant::onTranscriptionReady(const QString& text)
 {
     if (text.trimmed().isEmpty()) return;
-
     if (m_state != State::Idle) {
         qDebug().noquote() << "[skip]" << text;
         return;
@@ -81,62 +73,44 @@ void VoiceAssistant::onTranscriptionReady(const QString& text)
     qDebug().noquote() << "[Whisper]" << text;
     m_state = State::WaitingOllama;
 
-    m_ollamaDone = false;
+    m_llamaDone = false;
     m_speakDone = false;
     m_speakStartedAny = false;
     m_hadContent = false;
     m_currentSentence.clear();
-    m_ollamaBytes.clear();
+    m_llamaBytes.clear();
 
-    m_ollamaReply = m_ollama.generateAsync(m_model, text, /*stream=*/true);
+    const QString systemPrompt =
+        QStringLiteral(
+            "あなたは音声アシスタントです。以下のルールを厳守してください。\n"
+            "- 回答はマークダウン（**や#、箇条書きなど）を使わず、プレーンテキストで出力する。\n"
+            "- 回答は3文以内の簡潔な話し言葉で出力する。\n"
+            "- 誤字を修正して回答する。");
 
-    connect(m_ollamaReply, &QNetworkReply::readyRead,
-        this, &VoiceAssistant::onOllamaStreamReadyRead);
-    connect(m_ollamaReply, &QNetworkReply::finished,
-        this, &VoiceAssistant::onOllamaStreamFinished);
+    m_llamaReply = m_llama.generateAsync(systemPrompt, text, /*stream=*/true);
+
+    connect(m_llamaReply, &LlamaStreamReply::readyRead,
+        this, &VoiceAssistant::onLlamaStreamReadyRead);
+    connect(m_llamaReply, &LlamaStreamReply::finished,
+        this, &VoiceAssistant::onLlamaStreamFinished);
 }
 
-void VoiceAssistant::onOllamaStreamReadyRead()
+void VoiceAssistant::onLlamaStreamReadyRead()
 {
-    if (!m_ollamaReply) return;
+    if (!m_llamaReply) return;
 
-    m_ollamaBytes.append(m_ollamaReply->readAll());
-
-    // NDJSON を1行ずつ処理
-    int idx;
-    while ((idx = m_ollamaBytes.indexOf('\n')) >= 0) {
-        QByteArray line = m_ollamaBytes.left(idx);
-        m_ollamaBytes.remove(0, idx + 1);
-        if (line.endsWith('\r')) line.chop(1);
-        processStreamLine(line);
-    }
-}
-
-void VoiceAssistant::processStreamLine(const QByteArray& line)
-{
-    qDebug().noquote() << "[Ollama raw]" << QString::fromUtf8(line);  // ★ 一時追加
-    if (line.trimmed().isEmpty()) return;
-
-    QJsonParseError pe;
-    const QJsonDocument doc = QJsonDocument::fromJson(line, &pe);
-    if (pe.error != QJsonParseError::NoError || !doc.isObject()) {
-        qWarning().noquote() << "[Ollama] 不正なJSON行:" << line;
-        return;
-    }
-
-    const QJsonObject obj = doc.object();
-    if (obj.value("done").toBool()) return;
-
-    QString piece = obj.value("response").toString();
+    const QByteArray piece = m_llamaReply->readAll();
     if (piece.isEmpty()) return;
 
-    // ★ 改行は文中に残さない（スペースに潰す）
-    piece.replace(QChar('\n'), QChar(' '));
-    piece.replace(QChar('\r'), QChar(' '));
+    QString text = QString::fromUtf8(piece);
+    text.replace(QChar('\n'), QChar(' '));
+    text.replace(QChar('\r'), QChar(' '));
 
-    m_currentSentence += piece;
+    m_currentSentence += text;
     checkSentenceBoundary();
 }
+
+// ★ processStreamLine 関数は完全に削除しました
 
 void VoiceAssistant::checkSentenceBoundary()
 {
@@ -167,10 +141,9 @@ void VoiceAssistant::flushSentence()
 
 void VoiceAssistant::enqueueSentence(const QString& sentence)
 {
-    m_hadContent = true;                   // ← 追加: 文が来たことを記録
+    m_hadContent = true;
 
     if (m_speakerId < 0) {
-        // 音声合成なしモード: コンソールに表示するだけ
         qDebug().noquote() << "[Assistant]" << sentence;
         return;
     }
@@ -180,67 +153,59 @@ void VoiceAssistant::enqueueSentence(const QString& sentence)
     m_voicevox.speak(sentence, m_speakerId);
     if (!m_speakStartedAny) {
         if (!m_hadContent) {
-            // 本当に空の応答
-            qWarning() << "[Ollama] 応答が空でした。";
+            qWarning() << "[llama.cpp] 応答が空でした。";
             m_state = State::Idle;
             return;
         }
-        // 無音モードで文は来た（表示済み）→ クールダウンして次へ
         m_state = State::CoolingDown;
         QTimer::singleShot(AppConfig::kPostSpeechCooldownMs, this, [this]() {
             if (m_state != State::CoolingDown) return;
             m_state = State::Idle;
-            m_pipeline.resume();   // 無音モードでは pause されていないが害なし
+            m_pipeline.resume();
             qDebug() << "→ 次の発話を待機中...";
             });
         return;
     }
 
-    // 「もう文は来ない」を通知 → キュー全消化で speakFinished が発火する
     m_voicevox.finishInput();
     maybeFinishSession();
 }
 
-void VoiceAssistant::onOllamaStreamFinished()
+void VoiceAssistant::onLlamaStreamFinished()
 {
-    m_ollamaDone = true;
+    m_llamaDone = true;
 
-    // 改行で終わっていない最終行を処理
-    if (!m_ollamaBytes.isEmpty()) {
-        const QList<QByteArray> tail = m_ollamaBytes.split('\n');
-        for (const QByteArray& line : tail) {
-            if (line.trimmed().isEmpty()) continue;
-            processStreamLine(line);
-        }
-        m_ollamaBytes.clear();
-    }
-
-    // 句点で終わっていない末尾文を確定
     flushSentence();
 
-    if (m_ollamaReply) {
-        if (m_ollamaReply->error() != QNetworkReply::NoError) {
-            qWarning().noquote() << "[Ollama] stream error:"
-                << m_ollamaReply->errorString();
-        }
-        m_ollamaReply->deleteLater();
-        m_ollamaReply = nullptr;
+    if (m_llamaReply) {
+        m_llamaReply->deleteLater();
+        m_llamaReply = nullptr;
     }
 
     if (!m_speakStartedAny) {
-        qWarning() << "[Ollama] 応答が空でした。";
-        m_state = State::Idle;
+        if (!m_hadContent) {
+            qWarning() << "[llama.cpp] 応答が空でした。";
+            m_state = State::Idle;
+            return;
+        }
+        m_state = State::CoolingDown;
+        QTimer::singleShot(AppConfig::kPostSpeechCooldownMs, this, [this]() {
+            if (m_state != State::CoolingDown) return;
+            m_state = State::Idle;
+            m_pipeline.resume();
+            qDebug() << "→ 次の発話を待機中...";
+            });
         return;
     }
 
-    // 「もう文は来ない」を通知 → キュー全消化で speakFinished が発火する
     m_voicevox.finishInput();
     maybeFinishSession();
 }
 
 void VoiceAssistant::maybeFinishSession()
 {
-    if (!m_ollamaDone) return;
+    // ★ ここを m_ollamaDone から m_llamaDone に修正しました
+    if (!m_llamaDone) return;
     if (m_speakStartedAny && !m_speakDone) return;
 
     m_state = State::CoolingDown;
@@ -264,5 +229,4 @@ void VoiceAssistant::onSpeakFinished()
 void VoiceAssistant::onSpeakError(const QString& error)
 {
     qWarning().noquote() << "[Voicevox] エラー:" << error;
-    // 状態遷移は speakFinished に任せる（エラーでもキュー消化後に必ず発火する）
 }

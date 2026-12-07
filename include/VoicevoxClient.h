@@ -13,6 +13,7 @@
 #include <QQueue>
 #include <QBuffer>
 #include <memory>
+#include <QTimer>
 
 class QAudioSink;
 
@@ -65,6 +66,8 @@ private:
 
     QQueue<TextItem>   m_textQueue;   // テキスト待ちキュー
     QQueue<QByteArray> m_wavQueue;    // WAV 待ちキュー
+    QTimer* m_pollTimer = nullptr;
+    QTimer* m_fallbackTimer = nullptr;
 
     bool m_synthesizing = false;
     bool m_playing = false;

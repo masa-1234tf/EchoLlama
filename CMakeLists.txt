@@ -18,6 +18,8 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Core LinguistTools Multim
 # --- CUDA設定 ---
 set(GGML_CUDA ON CACHE BOOL "Enable CUDA backend" FORCE)
 set(CMAKE_CUDA_ARCHITECTURES 86)
+# --- llama.cpp をサブディレクトリとして取り込む ---
+add_subdirectory(third_party/llama.cpp)
 # --- whisper.cpp ---
 add_subdirectory(third_party/whisper.cpp)
 # --- 翻訳ファイル ---
@@ -38,17 +40,20 @@ add_executable(EchoLlama
  "src/SpeechPipeline.cpp" 
  "include/OllamaClient.h" 
  "src/OllamaClient.cpp"
+ "include/LlamaClient.h"
+ "src/LlamaClient.cpp"
  "include/VoicevoxClient.h" 
  "src/VoicevoxClient.cpp"
  "include/VoiceAssistant.h" 
  "src/VoiceAssistant.cpp"
 
-)
+ "include/LlamaStreamReply.h")
 
 target_link_libraries(EchoLlama PRIVATE
     Qt${QT_VERSION_MAJOR}::Core
     Qt${QT_VERSION_MAJOR}::Multimedia
-    whisper            
+    whisper
+    llama 
 )
 if (MSVC)
     add_compile_options(/utf-8)

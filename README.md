@@ -24,18 +24,5 @@
 - CMake 3.16 以上
 - Qt 6 (Core, Multimedia, LinguistTools, Svg)
 - CUDA Toolkit
-### Whisper.cpp の CUDA 設定
 
-本プロジェクトは Whisper.cpp を `third_party/whisper.cpp` として取り込み、
-`CMakeLists.txt` 内で以下の CUDA 設定を有効化しています。
 
-| CMake 変数 | 設定値 | 意味 |
-|---|---|---|
-| `GGML_CUDA` | `ON` | Whisper.cpp の CUDA バックエンド（`ggml-cuda`）をビルド |
-| `CMAKE_CUDA_ARCHITECTURES` | `86` | Compute Capability 8.6（Ampere 世代）向けにコンパイル |
-
-```cmake
-# CMakeLists.txt より抜粋
-set(GGML_CUDA ON CACHE BOOL "Enable CUDA backend" FORCE)
-set(CMAKE_CUDA_ARCHITECTURES 86)
-add_subdirectory(third_party/whisper.cpp)

@@ -3,18 +3,17 @@
 #include <QString>
 #include <QByteArray>
 
-class OllamaClient;
+class LlamaClient;
+class LlamaStreamReply;
 class VoicevoxClient;
 class SpeechPipeline;
-class QNetworkReply;
 
 class VoiceAssistant : public QObject {
     Q_OBJECT
 public:
-    VoiceAssistant(OllamaClient& ollama,
+    VoiceAssistant(LlamaClient& llama,
         VoicevoxClient& voicevox,
         SpeechPipeline& pipeline,
-        QString model,
         int speakerId,
         QObject* parent = nullptr);
     ~VoiceAssistant();
@@ -23,30 +22,30 @@ private:
     enum class State { Idle, WaitingOllama, Speaking, CoolingDown };
 
     void onTranscriptionReady(const QString& text);
-    void onOllamaStreamReadyRead();
-    void onOllamaStreamFinished();
+    void onLlamaStreamReadyRead();
+    void onLlamaStreamFinished();
     void onSpeakFinished();
     void onSpeakError(const QString& error);
 
-    void processStreamLine(const QByteArray& line);
+    // ★ エラーの原因だった関数宣言（これが無いと .cpp でエラーになります）
     void checkSentenceBoundary();
     void flushSentence();
     void enqueueSentence(const QString& sentence);
     void maybeFinishSession();
 
-    OllamaClient& m_ollama;
+    LlamaClient& m_llama;
     VoicevoxClient& m_voicevox;
     SpeechPipeline& m_pipeline;
-    QString         m_model;
-    int             m_speakerId;
-    State           m_state = State::Idle;
+    int m_speakerId;
 
-    QNetworkReply* m_ollamaReply = nullptr;
-    QByteArray     m_ollamaBytes;
-    QString        m_currentSentence;
+    State m_state = State::Idle;
 
-    bool           m_ollamaDone = false;
-    bool           m_speakDone = false;
-    bool           m_speakStartedAny = false;
-    bool           m_hadContent = false;
+    LlamaStreamReply* m_llamaReply = nullptr;
+    QByteArray m_llamaBytes;
+    QString m_currentSentence;  // ★ エラーの原因だった変数
+
+    bool m_llamaDone = false;   // ★ m_ollamaDone から変更
+    bool m_speakDone = false;
+    bool m_speakStartedAny = false;
+    bool m_hadContent = false;
 };

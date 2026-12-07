@@ -297,8 +297,21 @@ void VoicevoxClient::startSynthesis(const TextItem& item)
         });
 }
 
+
 void VoicevoxClient::startPlayback(const QByteArray& wavData)
 {
+    // 既存のタイマー停止・クリーンアップ処理（前回の修正のまま）
+    if (m_pollTimer) {
+        m_pollTimer->stop();
+        m_pollTimer->deleteLater();
+        m_pollTimer = nullptr;
+    }
+    if (m_fallbackTimer) {
+        m_fallbackTimer->stop();
+        m_fallbackTimer->deleteLater();
+        m_fallbackTimer = nullptr;
+    }
+
     if (m_audioSink) {
         m_audioSink->disconnect();
         m_audioSink->stop();
@@ -336,9 +349,8 @@ void VoicevoxClient::startPlayback(const QByteArray& wavData)
         return;
     }
 
-    // 実音声の長さ（無音を除く）
     const qint64 audioBytes = info.pcmData.size();
-    const qint64 bytesPerSec = format.bytesForDuration(1000000); // 1秒分
+    const qint64 bytesPerSec = format.bytesForDuration(1000000);
     const qint64 audioDurationUs = (audioBytes * 1000000LL) / bytesPerSec;
     const qint64 audioDurationMs = audioDurationUs / 1000;
 
@@ -346,56 +358,61 @@ void VoicevoxClient::startPlayback(const QByteArray& wavData)
         << "audioDurationMs =" << audioDurationMs;
 
     m_audioSink = new QAudioSink(device, format, this);
-    m_audioSink->setBufferSize(static_cast<int>(format.bytesForDuration(100000))); // 100ms で十分
+    m_audioSink->setBufferSize(static_cast<int>(format.bytesForDuration(100000)));
 
-    // ★ 実音声のコピーを InfiniteSilenceDevice に渡す
     auto* source = new InfiniteSilenceDevice(info.pcmData, this);
     source->open(QIODevice::ReadOnly);
 
     auto done = std::make_shared<bool>(false);
 
-    // ★ 主判定: processedUSecs が実音声の長さに達したら停止
-    //   IdleState に依存しない（そもそも来ない）
-    auto* poll = new QTimer(this);
-    poll->setInterval(20);
-    connect(poll, &QTimer::timeout, this,
-        [this, source, poll, done, audioDurationUs, audioDurationMs]() {
+    // ★ 修正1: デバイスのバッファ遅延を計算し、停止ターゲット時間に余裕を持たせる
+    const qint64 actualBufferBytes = m_audioSink->bufferSize();
+    const qint64 bufferDelayUs = (actualBufferBytes * 1000000LL) / bytesPerSec;
+    // 音声の長さ + バッファ遅延 + 固定のマージン(150ms)
+    const qint64 targetUs = audioDurationUs + bufferDelayUs + 150000;
+
+    m_pollTimer = new QTimer(this);
+    m_pollTimer->setInterval(20);
+    connect(m_pollTimer, &QTimer::timeout, this,
+        [this, source, done, targetUs, audioDurationUs]() {
             if (!m_audioSink || *done) {
-                poll->stop();
-                poll->deleteLater();
+                if (m_pollTimer) m_pollTimer->stop();
                 return;
             }
             const qint64 processed = m_audioSink->processedUSecs();
-            if (processed >= audioDurationUs) {
+
+            // ★ 修正2: 計算した余裕を含めたターゲット時間と比較する
+            if (processed >= targetUs) {
                 *done = true;
-                poll->stop();
-                poll->deleteLater();
+                if (m_pollTimer) m_pollTimer->stop();
                 qDebug() << "[Voicevox] playback done: processedUSecs ="
-                    << processed << "target =" << audioDurationUs;
-                // 実音声は完全に送信済み。あとは止めるだけ。
+                    << processed << "target =" << targetUs
+                    << "(audio =" << audioDurationUs << ")";
                 m_audioSink->stop();
                 onPlaybackEnded();
                 source->deleteLater();
             }
         });
-    poll->start();
+    m_pollTimer->start();
 
-    // ★ フェールセーフ: processedUSecs が伸びない環境でも必ず抜ける
-    const int fallbackMs = static_cast<int>(audioDurationMs + 1500);
-    QTimer::singleShot(fallbackMs, this,
-        [this, source, done, audioDurationUs, fallbackMs]() {
+    // フェールセーフ用タイマーもターゲット時間に合わせて延長する
+    const int fallbackMs = static_cast<int>((targetUs / 1000) + 1000);
+    m_fallbackTimer = new QTimer(this);
+    m_fallbackTimer->setSingleShot(true);
+    connect(m_fallbackTimer, &QTimer::timeout, this,
+        [this, source, done, targetUs, fallbackMs]() {
             if (*done || !m_audioSink) return;
             qWarning() << "[Voicevox] fallback timeout: processedUSecs ="
                 << m_audioSink->processedUSecs()
-                << "target =" << audioDurationUs
+                << "target =" << targetUs
                 << "waitedMs =" << fallbackMs;
             *done = true;
             m_audioSink->stop();
             onPlaybackEnded();
             source->deleteLater();
         });
+    m_fallbackTimer->start(fallbackMs);
 
-    // ★ エラー監視のみ（IdleState はもう来ない前提）
     connect(m_audioSink, &QAudioSink::stateChanged, this,
         [this, source, done](QAudio::State state) {
             if (!m_audioSink || *done) return;
@@ -416,9 +433,20 @@ void VoicevoxClient::startPlayback(const QByteArray& wavData)
     m_audioSink->start(source);
 }
 
-
 void VoicevoxClient::onPlaybackEnded()
 {
+    // ★ 修正4: タイマーの確実なクリーンアップ
+    if (m_pollTimer) {
+        m_pollTimer->stop();
+        m_pollTimer->deleteLater();
+        m_pollTimer = nullptr;
+    }
+    if (m_fallbackTimer) {
+        m_fallbackTimer->stop();
+        m_fallbackTimer->deleteLater();
+        m_fallbackTimer = nullptr;
+    }
+
     if (m_audioSink) {
         m_audioSink->disconnect();
         m_audioSink->deleteLater();
@@ -427,7 +455,6 @@ void VoicevoxClient::onPlaybackEnded()
     m_playing = false;
     pump();
 }
-
 
 
 bool VoicevoxClient::ensureEngineRunning() {

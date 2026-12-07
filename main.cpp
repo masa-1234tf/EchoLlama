@@ -1,20 +1,14 @@
 ﻿#include <QCoreApplication>
 #include <QDebug>
-#include <QJsonArray>
-#include <QJsonDocument>
-#include <QJsonObject>
-#include <QNetworkAccessManager>
-#include <QNetworkReply>
-#include <QNetworkRequest>
-#include <QUrl>
-#include <QIcon> 
+#include <QDir>
+#include <QFileInfo>
+#include <QStringList>
 #include <iostream>
 #include <string>
-#include <QThread>
 
 #include "AppConfig.h"
 #include "AudioCapture.h"
-#include "OllamaClient.h"
+#include "LlamaClient.h"
 #include "SpeechPipeline.h"
 #include "VoiceAssistant.h"
 #include "VoicevoxClient.h"
@@ -22,31 +16,29 @@
 
 namespace {
 
-    QString selectOllamaModel(OllamaClient& ollama) {
-        QStringList models;
-        for (int attempt = 0; attempt < AppConfig::kOllamaRetryCount; ++attempt) {
-            models = ollama.listModels();
-            if (!models.isEmpty()) break;
+    QString selectLlamaModel() {
+        // アプリケーションディレクトリ内の models フォルダ
+        QDir modelDir(QDir(QCoreApplication::applicationDirPath()).filePath("models"));
 
-            qWarning().noquote()
-                << QString("モデル一覧の取得に失敗 (試行 %1/%2)、リトライします...")
-                .arg(attempt + 1)
-                .arg(AppConfig::kOllamaRetryCount);
-            if (attempt + 1 < AppConfig::kOllamaRetryCount)
-                QThread::msleep(AppConfig::kOllamaRetryBaseDelayMs * (attempt + 1));
-        }
+        // .gguf ファイルを検索
+        QStringList filters;
+        filters << "*.gguf";
+        QFileInfoList files = modelDir.entryInfoList(filters, QDir::Files);
 
-        if (models.isEmpty()) {
-            qWarning() << "利用可能な Ollama モデルが見つかりません。";
+        if (files.isEmpty()) {
+            qWarning() << "models フォルダ内に .gguf モデルが見つかりません。パスを入力してください: ";
+            std::cout << std::flush;
+            std::string line;
+            if (!std::getline(std::cin, line)) return {};
+            const QString path = QString::fromLocal8Bit(line.c_str()).trimmed();
+            if (QFileInfo::exists(path)) return path;
             return {};
         }
-        if (models.isEmpty()) {
-            qWarning() << "利用可能な Ollama モデルが見つかりません。";
-            return {};
+
+        qDebug() << "\n利用可能な Llama モデル:";
+        for (int i = 0; i < files.size(); ++i) {
+            qDebug().noquote() << QString("  %1) %2").arg(i + 1).arg(files.at(i).fileName());
         }
-        qDebug() << "\n利用可能なモデル:";
-        for (int i = 0; i < models.size(); ++i)
-            qDebug().noquote() << QString("  %1) %2").arg(i + 1).arg(models.at(i));
 
         qDebug() << "使用するモデルの番号を入力してください: ";
         std::cout << std::flush;
@@ -55,28 +47,33 @@ namespace {
         if (!std::getline(std::cin, line)) return {};
         bool ok = false;
         const int idx = QString::fromLocal8Bit(line.c_str()).trimmed().toInt(&ok) - 1;
-        if (!ok || idx < 0 || idx >= models.size()) {
+        if (!ok || idx < 0 || idx >= files.size()) {
             qCritical() << "無効な選択です。";
             return {};
         }
-        return models.at(idx);
+        return files.at(idx).absoluteFilePath();
     }
 
     int selectSpeaker(VoicevoxClient& voicevox) {
-        const auto speakers = voicevox.listSpeakers();
+        // 話者一覧を取得
+        const QList<VoicevoxClient::SpeakerStyle> speakers = voicevox.listSpeakers();
         if (speakers.isEmpty()) {
-            qWarning() << "利用可能なVOICEVOX話者が見つかりません (http://localhost:50021)。";
+            qWarning() << "話者情報が取得できませんでした。";
             return -1;
         }
-        qDebug() << "\n利用可能な話者:";
-        for (int i = 0; i < speakers.size(); ++i)
-            qDebug().noquote() << QString("  %1) %2 - %3 (ID: %4)")
-            .arg(i + 1).arg(speakers.at(i).speakerName)
-            .arg(speakers.at(i).styleName).arg(speakers.at(i).styleId);
+
+        qDebug() << "\n利用可能な VOICEVOX 話者:";
+        for (int i = 0; i < speakers.size(); ++i) {
+            const auto& s = speakers.at(i);
+            qDebug().noquote() << QString("  %1) %2（%3, ID:%4）")
+                .arg(i + 1)
+                .arg(s.speakerName)
+                .arg(s.styleName)
+                .arg(s.styleId);
+        }
 
         qDebug() << "使用する話者の番号を入力してください: ";
         std::cout << std::flush;
-
         std::string line;
         if (!std::getline(std::cin, line)) return -1;
         bool ok = false;
@@ -87,27 +84,12 @@ namespace {
         }
         return speakers.at(idx).styleId;
     }
-
-} // namespace
+}
 
 int main(int argc, char* argv[]) {
-    //QIcon appIcon(":/echo_llama.ico");
     QCoreApplication app(argc, argv);
 
-    // 1. Ollama モデル選択 + 接続テスト
-    if (!OllamaClient::ensureRunning()) return 1;
-    OllamaClient ollama;
-    const QString model = selectOllamaModel(ollama);
-    if (model.isEmpty()) return 1;
-    qDebug().noquote() << "選択されたモデル:" << model;
-
-    QString err;
-    if (!ollama.testConnection(model, &err)) {
-        qCritical().noquote() << "Ollama 接続テスト失敗:" << err;
-        return 1;
-    }
-
-    // 0. VOICEVOX ENGINE
+    // 1. VOICEVOX ENGINE (順番を入れ替え)
     VoicevoxClient voicevox;
     int speakerId = -1;
     if (VoicevoxClient::ensureEngineRunning()) {
@@ -125,39 +107,56 @@ int main(int argc, char* argv[]) {
         qWarning() << "読み上げを有効にするには、VOICEVOX ENGINE を起動してください。";
         qWarning() << "==================================================================";
     }
-    // 3. モデルファイル
+
+    // 2. Whisperモデルの確認
+    QString err;
     if (!AppConfig::checkModelFiles(&err)) {
         qCritical().noquote() << err;
         return 1;
     }
 
-    // 4. 入力デバイス・フォーマット
+    // 3. 入力デバイス・フォーマット
     const QAudioDevice device = AudioCapture::selectDeviceFromStdin();
     if (device.isNull()) return 1;
 
     QAudioFormat format;
     if (!AudioCapture::determineFormat(device, &format))
-        return 1;   // ← 明示的にエラー終了
+        return 1;
 
-    // 5. Whisper
+    // 4. Whisper
     WhisperTranscriber transcriber;
     if (!transcriber.load(AppConfig::whisperModelPath(), AppConfig::vadModelPath()))
         return 1;
 
-    // 6. 入力ストリーム + パイプライン
+    // 5. 入力ストリーム + パイプライン
     AudioCapture capture;
     if (!capture.start(device, format, &app)) return 1;
 
     SpeechPipeline pipeline(transcriber);
     pipeline.attach(capture.stream());
 
+    // 6. LlamaClient の初期化
+    LlamaClient llama;
+    const QString ggufPath = selectLlamaModel();
+    if (ggufPath.isEmpty()) {
+        qCritical() << "Llama モデルが選択されませんでした。終了します。";
+        return 1;
+    }
+    qDebug().noquote() << "選択された Llama モデルをロード中:" << ggufPath;
+    if (!llama.loadModel(ggufPath)) {
+        qCritical() << "Llama モデルのロードに失敗しました。終了します。";
+        return 1;
+    }
+
     // 7. アシスタント
-    VoiceAssistant assistant(ollama, voicevox, pipeline, model, speakerId);
+    VoiceAssistant assistant(llama, voicevox, pipeline, speakerId);
+
     if (speakerId < 0) {
         qDebug() << "\n喋ってみてください... (音声合成なしモード, Ctrl+C で終了)";
     }
     else {
         qDebug() << "\n喋ってみてください... (Ctrl+C で終了)";
     }
+
     return app.exec();
 }
