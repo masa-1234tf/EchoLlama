@@ -38,8 +38,9 @@ add_executable(EchoLlama
  "src/AudioCapture.cpp" 
  "include/SpeechPipeline.h" 
  "src/SpeechPipeline.cpp" 
- "include/OllamaClient.h" 
- "src/OllamaClient.cpp"
+ #OllamaClientは以前のコードで定義されているので、ここではコメントアウト
+ #"include/OllamaClient.h" 
+ #"src/OllamaClient.cpp"
  "include/LlamaClient.h"
  "src/LlamaClient.cpp"
  "include/VoicevoxClient.h" 
