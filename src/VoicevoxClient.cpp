@@ -6,54 +6,90 @@
 #include <QUrlQuery>
 #include <QDebug>
 #include <QDir>
+#include <QFileInfo>
 #include <QProcess>
 #include <QThread>
 #include <QMediaDevices>
 #include <QAudioDevice>
 #include <QAudioSink>
 #include <QAudioFormat>
+#include <QMutexLocker>
+#include <cstring>
+#include <limits>
+
+// =====================================================================
+// AppendableSilenceDevice 実装（ヘッダー宣言分）
+// =====================================================================
+
+AppendableSilenceDevice::AppendableSilenceDevice(QObject* parent)
+    : QIODevice(parent)
+{
+    m_silenceChunk = QByteArray(4096, 0);
+}
+
+qint64 AppendableSilenceDevice::bytesAvailable() const
+{
+    // sink に EOF を悟らせない（無音を供給し続ける）
+    return std::numeric_limits<qint64>::max() / 2;
+}
+
+void AppendableSilenceDevice::appendPcm(const QByteArray& pcm)
+{
+    if (pcm.isEmpty()) return;
+    QMutexLocker lock(&m_mutex);
+    m_realPcm.append(pcm);
+    m_totalRealBytesWritten += pcm.size();
+}
+
+qint64 AppendableSilenceDevice::totalRealBytesWritten() const
+{
+    QMutexLocker lock(&m_mutex);
+    return m_totalRealBytesWritten;
+}
+
+qint64 AppendableSilenceDevice::totalRealBytesServed() const
+{
+    QMutexLocker lock(&m_mutex);
+    return m_totalRealBytesServed;
+}
+
+bool AppendableSilenceDevice::allRealDataServed() const
+{
+    QMutexLocker lock(&m_mutex);
+    return m_totalRealBytesServed >= m_totalRealBytesWritten;
+}
+
+qint64 AppendableSilenceDevice::readData(char* data, qint64 maxSize)
+{
+    QMutexLocker lock(&m_mutex);
+
+    if (m_realPcmServedPos < m_realPcm.size()) {
+        const qint64 toRead =
+            qMin<qint64>(maxSize, m_realPcm.size() - m_realPcmServedPos);
+        std::memcpy(data, m_realPcm.constData() + m_realPcmServedPos,
+            static_cast<size_t>(toRead));
+        m_realPcmServedPos += toRead;
+        m_totalRealBytesServed += toRead;
+
+        // 消費済み領域を時々トリム（長時間セッションで肥大化させない）
+        if (m_realPcmServedPos > 1024 * 1024) {
+            m_realPcm.remove(0, static_cast<int>(m_realPcmServedPos));
+            m_realPcmServedPos = 0;
+        }
+        return toRead;
+    }
+
+    const qint64 toRead = qMin<qint64>(maxSize, m_silenceChunk.size());
+    std::memcpy(data, m_silenceChunk.constData(), static_cast<size_t>(toRead));
+    return toRead;
+}
+
+// =====================================================================
+// 匿名 namespace: WAV パースのみ
+// =====================================================================
 
 namespace {
-    class InfiniteSilenceDevice : public QIODevice {
-    public:
-        explicit InfiniteSilenceDevice(QByteArray realPcm, QObject* parent = nullptr)
-            : QIODevice(parent)
-            , m_realPcm(std::move(realPcm))
-        {
-            m_silenceChunk = QByteArray(4096, 0); // 適当なサイズの無音
-        }
 
-        bool isSequential() const override { return true; }
-
-        qint64 bytesAvailable() const override {
-            // 「無限にある」と嘘をつく（sink に EOF を悟らせない）
-            return std::numeric_limits<qint64>::max() / 2;
-        }
-
-    protected:
-        qint64 readData(char* data, qint64 maxSize) override {
-            if (m_pos < m_realPcm.size()) {
-                const qint64 toRead =
-                    qMin<qint64>(maxSize, m_realPcm.size() - m_pos);
-                std::memcpy(data, m_realPcm.constData() + m_pos, toRead);
-                m_pos += toRead;
-                return toRead;
-            }
-            // 実音声を使い切った → 無音を供給し続ける（EOF にしない）
-            const qint64 toRead = qMin<qint64>(maxSize, m_silenceChunk.size());
-            std::memcpy(data, m_silenceChunk.constData(), toRead);
-            return toRead;
-        }
-
-        qint64 writeData(const char*, qint64) override { return -1; }
-
-    private:
-        QByteArray m_realPcm;
-        QByteArray m_silenceChunk;
-        qint64     m_pos = 0;
-    };
-
-    // 4 バイト比較（memcmp 不要に）
     inline bool tagMatch(const char* p, const char* tag) {
         return p[0] == tag[0] && p[1] == tag[1]
             && p[2] == tag[2] && p[3] == tag[3];
@@ -94,7 +130,7 @@ namespace {
             if (tagMatch(chunkId, "fmt ")) {
                 if (pos + 16 > static_cast<quint64>(wav.size())) return info;
                 const quint16 audioFormat = readLE16(data + pos);
-                if (audioFormat != 1) return info; // PCM のみ対応
+                if (audioFormat != 1) return info; // PCM のみ
                 info.channels = readLE16(data + pos + 2);
                 info.sampleRate = static_cast<int>(readLE32(data + pos + 4));
                 info.bitsPerSample = readLE16(data + pos + 14);
@@ -109,28 +145,64 @@ namespace {
             }
 
             pos += chunkSize;
-            if (chunkSize & 1) ++pos; // 偶数アライメントのパディング
+            if (chunkSize & 1) ++pos;
         }
         return info;
     }
 
-}
+} // namespace
+
+// =====================================================================
+// VoicevoxClient
+// =====================================================================
 
 VoicevoxClient::VoicevoxClient(QObject* parent)
     : QObject(parent)
     , m_manager(new QNetworkAccessManager(this))
 {
-
 }
 
 VoicevoxClient::~VoicevoxClient()
 {
+    if (m_pollTimer) { m_pollTimer->stop();     delete m_pollTimer;     m_pollTimer = nullptr; }
+    if (m_fallbackTimer) { m_fallbackTimer->stop(); delete m_fallbackTimer; m_fallbackTimer = nullptr; }
     if (m_audioSink) {
         m_audioSink->disconnect();
         m_audioSink->stop();
         delete m_audioSink;
         m_audioSink = nullptr;
     }
+    if (m_audioSource) {
+        m_audioSource->close();
+        delete m_audioSource;
+        m_audioSource = nullptr;
+    }
+}
+
+void VoicevoxClient::cleanupSink()
+{
+    if (m_pollTimer) {
+        m_pollTimer->stop();
+        m_pollTimer->deleteLater();
+        m_pollTimer = nullptr;
+    }
+    if (m_fallbackTimer) {
+        m_fallbackTimer->stop();
+        m_fallbackTimer->deleteLater();
+        m_fallbackTimer = nullptr;
+    }
+    if (m_audioSink) {
+        m_audioSink->disconnect();
+        m_audioSink->stop();
+        m_audioSink->deleteLater();
+        m_audioSink = nullptr;
+    }
+    if (m_audioSource) {
+        m_audioSource->close();
+        m_audioSource->deleteLater();
+        m_audioSource = nullptr;
+    }
+    m_sinkBufferDelayMs = 0;
 }
 
 QList<VoicevoxClient::SpeakerStyle> VoicevoxClient::listSpeakers(int timeoutMs)
@@ -139,13 +211,11 @@ QList<VoicevoxClient::SpeakerStyle> VoicevoxClient::listSpeakers(int timeoutMs)
     QNetworkRequest request(m_baseUrl.resolved(QUrl("/speakers")));
     QNetworkReply* reply = m_manager->get(request);
 
-    // 同期的に待機（タイムアウト付き）
     QEventLoop loop;
     QTimer timer;
     timer.setSingleShot(true);
     connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
     connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
-
     timer.start(timeoutMs);
     loop.exec();
 
@@ -155,7 +225,6 @@ QList<VoicevoxClient::SpeakerStyle> VoicevoxClient::listSpeakers(int timeoutMs)
         qWarning() << "VOICEVOX speakers request timed out";
         return result;
     }
-
     if (reply->error() != QNetworkReply::NoError) {
         qWarning() << "VOICEVOX speakers request error:" << reply->errorString();
         reply->deleteLater();
@@ -182,19 +251,15 @@ QList<VoicevoxClient::SpeakerStyle> VoicevoxClient::listSpeakers(int timeoutMs)
             const QJsonObject styleObj = styleVal.toObject();
             const QString styleName = styleObj.value("name").toString();
             const int styleId = styleObj.value("id").toInt();
-            const QString type = styleObj.value("type").toString(); // "talk", "singing_teacher" など
+            const QString type = styleObj.value("type").toString();
 
-            // 読み上げ用途に適したスタイルのみを抽出（歌唱用などを除外）
-            if (type != "talk" && type != "streaming_talk") {
-                continue;
-            }
+            if (type != "talk" && type != "streaming_talk") continue;
 
             if (!speakerName.isEmpty() && !styleName.isEmpty() && styleId > 0) {
                 result.append({ speakerName, styleName, styleId });
             }
         }
     }
-
     return result;
 }
 
@@ -209,27 +274,26 @@ void VoicevoxClient::speak(const QString& text, int speakerId)
     m_textQueue.enqueue({ text, speakerId });
     pump();
 }
+
 void VoicevoxClient::finishInput()
 {
     m_inputFinished = true;
     pump();
 }
+
 void VoicevoxClient::pump()
 {
-    // 1) 合成開始（前の合成が終わっていれば次を開始）
     if (!m_synthesizing && !m_textQueue.isEmpty()) {
         m_synthesizing = true;
         startSynthesis(m_textQueue.dequeue());
     }
-
-    // 2) 再生開始（前の再生が終わっていれば次を開始）
     if (!m_playing && !m_wavQueue.isEmpty()) {
         m_playing = true;
         startPlayback(m_wavQueue.dequeue());
     }
-
     maybeEmitFinished();
 }
+
 void VoicevoxClient::maybeEmitFinished()
 {
     if (!m_sessionActive) return;
@@ -238,8 +302,10 @@ void VoicevoxClient::maybeEmitFinished()
     if (!m_textQueue.isEmpty() || !m_wavQueue.isEmpty()) return;
 
     m_sessionActive = false;
+    cleanupSink();              // ★ セッション終了時のみデバイス解放
     emit speakFinished();
 }
+
 void VoicevoxClient::startSynthesis(const TextItem& item)
 {
     QUrl url = m_baseUrl.resolved(QUrl("/audio_query"));
@@ -263,7 +329,6 @@ void VoicevoxClient::startSynthesis(const TextItem& item)
             pump();
             return;
         }
-
         const QByteArray json = reply->readAll();
         reply->deleteLater();
 
@@ -277,7 +342,6 @@ void VoicevoxClient::startSynthesis(const TextItem& item)
             "application/json");
 
         QNetworkReply* synthReply = m_manager->post(synthRequest, json);
-
         connect(synthReply, &QNetworkReply::finished, this, [this, synthReply]() {
             if (synthReply->error() != QNetworkReply::NoError) {
                 const QString errStr = synthReply->errorString();
@@ -297,35 +361,14 @@ void VoicevoxClient::startSynthesis(const TextItem& item)
         });
 }
 
-
 void VoicevoxClient::startPlayback(const QByteArray& wavData)
 {
-    // 既存のタイマー停止・クリーンアップ処理（前回の修正のまま）
-    if (m_pollTimer) {
-        m_pollTimer->stop();
-        m_pollTimer->deleteLater();
-        m_pollTimer = nullptr;
-    }
-    if (m_fallbackTimer) {
-        m_fallbackTimer->stop();
-        m_fallbackTimer->deleteLater();
-        m_fallbackTimer = nullptr;
-    }
-
-    if (m_audioSink) {
-        m_audioSink->disconnect();
-        m_audioSink->stop();
-        m_audioSink->deleteLater();
-        m_audioSink = nullptr;
-    }
+    // 前回タイマの停止
+    if (m_pollTimer) { m_pollTimer->stop();     m_pollTimer->deleteLater();     m_pollTimer = nullptr; }
+    if (m_fallbackTimer) { m_fallbackTimer->stop(); m_fallbackTimer->deleteLater(); m_fallbackTimer = nullptr; }
 
     const WavInfo info = parseWav(wavData);
-    if (!info.valid) {
-        emit speakError("Invalid WAV data");
-        m_playing = false;
-        pump();
-        return;
-    }
+    if (!info.valid) { emit speakError("Invalid WAV data"); m_playing = false; pump(); return; }
 
     QAudioFormat format;
     format.setSampleRate(info.sampleRate);
@@ -336,131 +379,128 @@ void VoicevoxClient::startPlayback(const QByteArray& wavData)
     case 32: format.setSampleFormat(QAudioFormat::Int32);  break;
     default:
         emit speakError(QString("Unsupported bitsPerSample: %1").arg(info.bitsPerSample));
-        m_playing = false;
-        pump();
-        return;
+        m_playing = false; pump(); return;
     }
 
     const QAudioDevice device = QMediaDevices::defaultAudioOutput();
-    if (device.isNull()) {
-        emit speakError("No audio output device");
-        m_playing = false;
-        pump();
-        return;
+    if (device.isNull()) { emit speakError("No audio output device"); m_playing = false; pump(); return; }
+
+    const qint64 bytesPerSec = format.bytesForDuration(1000000);
+    const qint64 audioDurationUs = (info.pcmData.size() * 1000000LL) / bytesPerSec;
+
+    // --- 既存 sink を再利用できるか判定 ---
+    const bool formatChanged = m_audioSink
+        && (m_audioSink->format().sampleRate() != format.sampleRate()
+            || m_audioSink->format().channelCount() != format.channelCount()
+            || m_audioSink->format().sampleFormat() != format.sampleFormat());
+
+    qint64 baseUs = 0;   // この utterance の processedUSecs 基準値
+
+    if (!m_audioSink || !m_audioSource || formatChanged) {
+        cleanupSink();
+
+        m_audioSink = new QAudioSink(device, format, this);
+        m_audioSink->setBufferSize(
+            static_cast<int>(format.bytesForDuration(30000)));
+
+        m_audioSource = new AppendableSilenceDevice(this);
+        m_audioSource->open(QIODevice::ReadOnly);
+        m_audioSource->appendPcm(info.pcmData);   // 初回分
+
+        QAudioSink* sinkCapture = m_audioSink;
+        connect(m_audioSink, &QAudioSink::stateChanged, this,
+            [this, sinkCapture](QAudio::State state) {
+                if (m_audioSink != sinkCapture) return;
+                if (state == QAudio::StoppedState
+                    && m_audioSink->error() != QAudio::NoError) {
+                    const auto err = m_audioSink->error();
+                    qWarning() << "[Voicevox] sink error:" << static_cast<int>(err);
+                    QMetaObject::invokeMethod(this, [this, err]() {
+                        cleanupSink();
+                        m_playing = false;
+                        emit speakError(QString("Audio error: %1")
+                            .arg(static_cast<int>(err)));
+                        pump();
+                        }, Qt::QueuedConnection);
+                }
+            });
+
+        m_audioSink->start(m_audioSource);
+
+        // ★ 実バッファ長を取得（setBufferSize はあくまで希望値）
+        m_sinkBufferDelayMs =
+            static_cast<int>((m_audioSink->bufferSize() * 1000LL) / bytesPerSec);
+        baseUs = m_audioSink->processedUSecs();   // ~0
+
+        qDebug() << "[Voicevox] sink created: bufferBytes ="
+            << m_audioSink->bufferSize()
+            << "bufferDelayMs =" << m_sinkBufferDelayMs;
+    }
+    else {
+        // ★ 追記前に baseline をキャプチャ（重要）
+        baseUs = m_audioSink->processedUSecs();
+        m_audioSource->appendPcm(info.pcmData);
+        qDebug() << "[Voicevox] sink reused, appended bytes ="
+            << info.pcmData.size();
     }
 
-    const qint64 audioBytes = info.pcmData.size();
-    const qint64 bytesPerSec = format.bytesForDuration(1000000);
-    const qint64 audioDurationUs = (audioBytes * 1000000LL) / bytesPerSec;
-    const qint64 audioDurationMs = audioDurationUs / 1000;
+    const qint64 bufferDelayUs = m_sinkBufferDelayMs * 1000LL;
+    // 旧コードと同じ発想: 実再生時間 + 実バッファ + 余裕(150ms)
+    const qint64 targetUs = baseUs + audioDurationUs + bufferDelayUs + 150000;
 
-    qDebug() << "[Voicevox] start playback: audioBytes =" << audioBytes
-        << "audioDurationMs =" << audioDurationMs;
+    qDebug() << "[Voicevox] playback: audioDurationMs =" << (audioDurationUs / 1000)
+        << "baseUs =" << baseUs
+        << "targetUs =" << targetUs
+        << "sinkBufferDelayMs =" << m_sinkBufferDelayMs;
 
-    m_audioSink = new QAudioSink(device, format, this);
-    m_audioSink->setBufferSize(static_cast<int>(format.bytesForDuration(100000)));
-
-    auto* source = new InfiniteSilenceDevice(info.pcmData, this);
-    source->open(QIODevice::ReadOnly);
-
-    auto done = std::make_shared<bool>(false);
-
-    // ★ 修正1: デバイスのバッファ遅延を計算し、停止ターゲット時間に余裕を持たせる
-    const qint64 actualBufferBytes = m_audioSink->bufferSize();
-    const qint64 bufferDelayUs = (actualBufferBytes * 1000000LL) / bytesPerSec;
-    // 音声の長さ + バッファ遅延 + 固定のマージン(150ms)
-    const qint64 targetUs = audioDurationUs + bufferDelayUs + 150000;
-
+    // --- 完了検知: processedUSecs が target に達したら終わり ---
     m_pollTimer = new QTimer(this);
     m_pollTimer->setInterval(20);
-    connect(m_pollTimer, &QTimer::timeout, this,
-        [this, source, done, targetUs, audioDurationUs]() {
-            if (!m_audioSink || *done) {
-                if (m_pollTimer) m_pollTimer->stop();
-                return;
-            }
-            const qint64 processed = m_audioSink->processedUSecs();
-
-            // ★ 修正2: 計算した余裕を含めたターゲット時間と比較する
-            if (processed >= targetUs) {
-                *done = true;
-                if (m_pollTimer) m_pollTimer->stop();
-                qDebug() << "[Voicevox] playback done: processedUSecs ="
-                    << processed << "target =" << targetUs
-                    << "(audio =" << audioDurationUs << ")";
-                m_audioSink->stop();
-                onPlaybackEnded();
-                source->deleteLater();
-            }
+    connect(m_pollTimer, &QTimer::timeout, this, [this, targetUs]() {
+        if (!m_audioSink || !m_playing) {
+            if (m_pollTimer) m_pollTimer->stop();
+            return;
+        }
+        if (m_audioSink->processedUSecs() >= targetUs) {
+            if (m_pollTimer) m_pollTimer->stop();
+            qDebug() << "[Voicevox] playback done: processedUSecs ="
+                << m_audioSink->processedUSecs()
+                << "target =" << targetUs;
+            onPlaybackEnded();
+        }
         });
     m_pollTimer->start();
 
-    // フェールセーフ用タイマーもターゲット時間に合わせて延長する
-    const int fallbackMs = static_cast<int>((targetUs / 1000) + 1000);
+    // --- フェールセーフ ---
+    const int fallbackMs =
+        static_cast<int>(audioDurationUs / 1000) + m_sinkBufferDelayMs + 2000;
     m_fallbackTimer = new QTimer(this);
     m_fallbackTimer->setSingleShot(true);
-    connect(m_fallbackTimer, &QTimer::timeout, this,
-        [this, source, done, targetUs, fallbackMs]() {
-            if (*done || !m_audioSink) return;
-            qWarning() << "[Voicevox] fallback timeout: processedUSecs ="
-                << m_audioSink->processedUSecs()
-                << "target =" << targetUs
-                << "waitedMs =" << fallbackMs;
-            *done = true;
-            m_audioSink->stop();
-            onPlaybackEnded();
-            source->deleteLater();
+    connect(m_fallbackTimer, &QTimer::timeout, this, [this, targetUs]() {
+        if (!m_playing) return;
+        const qint64 cur = m_audioSink ? m_audioSink->processedUSecs() : -1;
+        qWarning() << "[Voicevox] fallback timeout: processedUSecs ="
+            << cur << "target =" << targetUs;
+        if (m_pollTimer) m_pollTimer->stop();
+        onPlaybackEnded();
         });
     m_fallbackTimer->start(fallbackMs);
-
-    connect(m_audioSink, &QAudioSink::stateChanged, this,
-        [this, source, done](QAudio::State state) {
-            if (!m_audioSink || *done) return;
-            if (state == QAudio::StoppedState
-                && m_audioSink->error() != QAudio::NoError) {
-                *done = true;
-                const auto err = m_audioSink->error();
-                m_audioSink->disconnect();
-                m_audioSink->deleteLater();
-                m_audioSink = nullptr;
-                source->deleteLater();
-                emit speakError(QString("Audio error: %1").arg(static_cast<int>(err)));
-                m_playing = false;
-                pump();
-            }
-        });
-
-    m_audioSink->start(source);
 }
 
 void VoicevoxClient::onPlaybackEnded()
 {
-    // ★ 修正4: タイマーの確実なクリーンアップ
-    if (m_pollTimer) {
-        m_pollTimer->stop();
-        m_pollTimer->deleteLater();
-        m_pollTimer = nullptr;
-    }
-    if (m_fallbackTimer) {
-        m_fallbackTimer->stop();
-        m_fallbackTimer->deleteLater();
-        m_fallbackTimer = nullptr;
-    }
+    if (m_pollTimer) { m_pollTimer->stop();     m_pollTimer->deleteLater();     m_pollTimer = nullptr; }
+    if (m_fallbackTimer) { m_fallbackTimer->stop(); m_fallbackTimer->deleteLater(); m_fallbackTimer = nullptr; }
 
-    if (m_audioSink) {
-        m_audioSink->disconnect();
-        m_audioSink->deleteLater();
-        m_audioSink = nullptr;
-    }
+    // ★ sink / source は破棄せず再利用する。無音供給を続け、次 PCM は追記のみ。
     m_playing = false;
     pump();
 }
 
-
-bool VoicevoxClient::ensureEngineRunning() {
+bool VoicevoxClient::ensureEngineRunning()
+{
     QNetworkAccessManager manager;
 
-    // 1. 既に起動しているかチェック
     auto checkHealth = [&]() -> bool {
         QNetworkRequest request(QUrl("http://127.0.0.1:50021/version"));
         QNetworkReply* reply = manager.get(request);
@@ -473,30 +513,25 @@ bool VoicevoxClient::ensureEngineRunning() {
         loop.exec();
 
         bool ok = false;
-        // ★ 修正点1: タイムアウトしていないか（通信が完了しているか）を確認
         if (reply->isFinished()) {
-            // ★ 修正点2: エラーがなく、HTTPステータスが200であることを確認
             ok = (reply->error() == QNetworkReply::NoError) &&
-                (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() == 200);
+                (reply->attribute(QNetworkRequest::HttpStatusCodeAttribute)
+                    .toInt() == 200);
         }
         else {
-            // タイムアウトした場合は通信を中断
             reply->abort();
         }
         reply->deleteLater();
         return ok;
         };
 
-    // もし既に起動しているなら即リターン
     if (checkHealth()) {
         qDebug() << "VOICEVOX ENGINEは既に起動しています。";
         return true;
     }
 
-    // 2. 起動処理
     qDebug() << "VOICEVOX ENGINEが起動していないため、自動起動を試みます...";
     const QString path = AppConfig::voicevoxExecutablePath();
-
     if (path.isEmpty() || !QFileInfo::exists(path)) {
         qCritical() << "VOICEVOXの実行ファイルが見つかりません:" << path;
         return false;
@@ -510,29 +545,29 @@ bool VoicevoxClient::ensureEngineRunning() {
     process->setWorkingDirectory(workingDir.absolutePath());
 
     QObject::connect(process, &QProcess::readyReadStandardError, [process]() {
-        qDebug().noquote() << "[VOICEVOX Error]" << QString::fromLocal8Bit(process->readAllStandardError());
+        qDebug().noquote() << "[VOICEVOX Error]"
+            << QString::fromLocal8Bit(process->readAllStandardError());
         });
 
     process->start(path, QStringList());
-
     if (!process->waitForStarted(3000)) {
         qCritical() << "プロセスの起動に失敗しました:" << process->errorString();
         delete process;
         return false;
     }
 
-    // 3. APIが応答するまでポーリング
     qDebug() << "VOICEVOX ENGINEの起動を待機中...";
     for (int i = 0; i < AppConfig::kVoicevoxStartupMaxPolls; ++i) {
         QThread::msleep(AppConfig::kVoicevoxStartupPollMs);
 
         if (process->state() == QProcess::NotRunning) {
-            qCritical() << "VOICEVOXプロセスが予期せず終了しました。コード:" << process->exitCode();
-            qCritical().noquote() << "エラー出力:\n" << QString::fromLocal8Bit(process->readAllStandardError());
+            qCritical() << "VOICEVOXプロセスが予期せず終了しました。コード:"
+                << process->exitCode();
+            qCritical().noquote() << "エラー出力:\n"
+                << QString::fromLocal8Bit(process->readAllStandardError());
             delete process;
             return false;
         }
-
         if (checkHealth()) {
             qDebug() << "VOICEVOX ENGINEの起動が完了しました。";
             process->setParent(nullptr);
@@ -546,10 +581,11 @@ bool VoicevoxClient::ensureEngineRunning() {
     delete process;
     return false;
 }
+
 void VoicevoxClient::warmup(int speakerId, int timeoutMs)
 {
-    // ---- 1. VOICEVOX 合成エンジンのウォームアップ ----
-    qDebug() << "VOICEVOX 合成エンジンのウォームアップ中 (speakerId =" << speakerId << ")...";
+    qDebug() << "VOICEVOX 合成エンジンのウォームアップ中 (speakerId ="
+        << speakerId << ")...";
     {
         QUrl url = m_baseUrl.resolved(QUrl("/audio_query"));
         QUrlQuery query;
@@ -565,8 +601,7 @@ void VoicevoxClient::warmup(int speakerId, int timeoutMs)
         QTimer timer;
         timer.setSingleShot(true);
         QObject::connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
-        QObject::connect(reply, &QNetworkReply::finished, &loop,
-            &QEventLoop::quit);
+        QObject::connect(reply, &QNetworkReply::finished, &loop, &QEventLoop::quit);
         timer.start(timeoutMs);
         loop.exec();
 
@@ -587,17 +622,14 @@ void VoicevoxClient::warmup(int speakerId, int timeoutMs)
             synthUrl.setQuery(sq);
 
             QNetworkRequest sreq(synthUrl);
-            sreq.setHeader(QNetworkRequest::ContentTypeHeader,
-                "application/json");
+            sreq.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
             QNetworkReply* sr = m_manager->post(sreq, json);
 
             QEventLoop loop2;
             QTimer timer2;
             timer2.setSingleShot(true);
-            QObject::connect(&timer2, &QTimer::timeout, &loop2,
-                &QEventLoop::quit);
-            QObject::connect(sr, &QNetworkReply::finished, &loop2,
-                &QEventLoop::quit);
+            QObject::connect(&timer2, &QTimer::timeout, &loop2, &QEventLoop::quit);
+            QObject::connect(sr, &QNetworkReply::finished, &loop2, &QEventLoop::quit);
             timer2.start(timeoutMs);
             loop2.exec();
 
@@ -608,14 +640,13 @@ void VoicevoxClient::warmup(int speakerId, int timeoutMs)
                 sr->abort();
             }
             else {
-                sr->readAll(); // 破棄
+                sr->readAll();
                 qDebug() << "  VOICEVOX 合成エンジンのウォームアップ完了";
             }
             sr->deleteLater();
         }
     }
 
-    // ---- 2. オーディオデバイスのウォームアップ ----
     qDebug() << "オーディオデバイスのウォームアップ中...";
     {
         QAudioFormat format;
@@ -630,10 +661,8 @@ void VoicevoxClient::warmup(int speakerId, int timeoutMs)
         }
 
         QAudioSink* sink = new QAudioSink(device, format, this);
-        sink->setBufferSize(
-            static_cast<int>(format.bytesForDuration(50000)));
+        sink->setBufferSize(static_cast<int>(format.bytesForDuration(50000)));
 
-        // 50ms 無音
         QByteArray silence(static_cast<int>(format.bytesForDuration(50000)), 0);
         QBuffer buf;
         buf.setData(silence);
@@ -644,9 +673,7 @@ void VoicevoxClient::warmup(int speakerId, int timeoutMs)
         timer.setSingleShot(true);
         QObject::connect(&timer, &QTimer::timeout, &loop, &QEventLoop::quit);
         QObject::connect(sink, &QAudioSink::stateChanged, &loop,
-            [&loop](QAudio::State s) {
-                if (s == QAudio::IdleState) loop.quit();
-            });
+            [&loop](QAudio::State s) { if (s == QAudio::IdleState) loop.quit(); });
         timer.start(1000);
 
         sink->start(&buf);

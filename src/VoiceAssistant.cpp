@@ -77,7 +77,8 @@ void VoiceAssistant::onTranscriptionReady(const QString& text)
     m_speakDone = false;
     m_speakStartedAny = false;
     m_hadContent = false;
-    m_currentSentence.clear();
+    m_utf8Pending.clear();      // ★ 保留バッファをクリア
+    m_currentSentence.clear();  // ★ 現在の文バッファをクリア
 
     const QString systemPrompt =
         QStringLiteral(
@@ -94,22 +95,42 @@ void VoiceAssistant::onTranscriptionReady(const QString& text)
         this, &VoiceAssistant::onLlamaStreamFinished);
 }
 
+// ★ 1つだけに統合した onLlamaStreamReadyRead
 void VoiceAssistant::onLlamaStreamReadyRead()
 {
     if (!m_llamaReply) return;
 
-    const QByteArray piece = m_llamaReply->readAll();
-    if (piece.isEmpty()) return;
+    m_utf8Pending.append(m_llamaReply->readAll());
 
-    QString text = QString::fromUtf8(piece);
+    // --- 完全な UTF-8 シーケンスだけ切り出す ---
+    qsizetype safeEnd = 0;
+    qsizetype i = 0;
+    while (i < m_utf8Pending.size()) {
+        const unsigned char c = static_cast<unsigned char>(m_utf8Pending[i]);
+        qsizetype len = 1;
+        if (c < 0x80)               len = 1;
+        else if ((c & 0xE0) == 0xC0) len = 2;
+        else if ((c & 0xF0) == 0xE0) len = 3;
+        else if ((c & 0xF8) == 0xF0) len = 4;
+        else                         len = 1;   // 不正バイトはそのまま流して U+FFFD 化
+
+        if (i + len > m_utf8Pending.size()) break;   // 途中で切れている → 保留
+        i += len;
+        safeEnd = i;
+    }
+
+    if (safeEnd == 0) return;   // まだ1文字分も揃っていない
+
+    const QByteArray complete = m_utf8Pending.left(safeEnd);
+    m_utf8Pending = m_utf8Pending.mid(safeEnd);
+
+    QString text = QString::fromUtf8(complete);
     text.replace(QChar('\n'), QChar(' '));
     text.replace(QChar('\r'), QChar(' '));
 
     m_currentSentence += text;
     checkSentenceBoundary();
 }
-
-// ★ processStreamLine 関数は完全に削除しました
 
 void VoiceAssistant::checkSentenceBoundary()
 {
@@ -150,15 +171,20 @@ void VoiceAssistant::enqueueSentence(const QString& sentence)
     qDebug().noquote() << "[VOICEVOX]" << sentence;
     m_speakStartedAny = true;
     m_voicevox.speak(sentence, m_speakerId);
-
 }
 
+// ★ 消えていた onLlamaStreamFinished を復元し、保留分のフラッシュをここで行う
 void VoiceAssistant::onLlamaStreamFinished()
 {
     m_llamaDone = true;
 
-    // 残っている文（句点未満で終わった分）を enqueue する。
-    // この中で m_speakStartedAny が更新される可能性がある。
+    // 生成終了時に不完全な UTF-8 が残っていたら、置換文字として確定させる
+    if (!m_utf8Pending.isEmpty()) {
+        m_currentSentence += QString::fromUtf8(m_utf8Pending);
+        m_utf8Pending.clear();
+    }
+
+    // 残っている文（句点未満で終わった分）を enqueue
     flushSentence();
 
     if (m_llamaReply) {
@@ -166,14 +192,10 @@ void VoiceAssistant::onLlamaStreamFinished()
         m_llamaReply = nullptr;
     }
 
-    // ★ LLM の生成が完全に終わったので、ここで初めて「入力終了」を宣言。
-    //   VoicevoxClient 側は全キュー再生後に speakFinished を1回だけ emit する。
+    // LLM の生成が完全に終わったので入力終了を宣言
     m_voicevox.finishInput();
 
-    // ---- 以降は「喋るものがあったか」で分岐 ----
     if (!m_speakStartedAny) {
-        // speak が一度も走っていない＝speakFinished は永久に来ない。
-        // 空応答（もしくは VOICEVOX 無しモード）なので自前でクールダウンへ。
         if (!m_hadContent) {
             qWarning() << "[llama.cpp] 応答が空でした。";
         }
@@ -187,17 +209,15 @@ void VoiceAssistant::onLlamaStreamFinished()
         return;
     }
 
-    // speak が走っているので onSpeakFinished 側で maybeFinishSession される。
-    // ここでも一応呼んでおく（speak が即終わっていた場合の取りこぼし防止）。
     maybeFinishSession();
 }
 
 void VoiceAssistant::maybeFinishSession()
 {
-    // ★ ここを m_ollamaDone から m_llamaDone に修正しました
     if (!m_llamaDone) return;
     if (m_speakStartedAny && !m_speakDone) return;
 
+    // ★ ここには UTF-8 フラッシュ処理は不要（onLlamaStreamFinished に移動したため）
     m_state = State::CoolingDown;
     qDebug() << QString("再生終了。残響クールダウン中(%1秒)...")
         .arg(AppConfig::kPostSpeechCooldownMs / 1000.0);

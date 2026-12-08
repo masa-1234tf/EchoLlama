@@ -40,11 +40,11 @@ private:
 
     State m_state = State::Idle;
 
-    LlamaStreamReply* m_llamaReply = nullptr;
-    QByteArray m_llamaBytes;
-    QString m_currentSentence;  // š ƒGƒ‰[‚ÌŒ´ˆö‚¾‚Á‚½•Ï”
+    LlamaStreamReply* m_llamaReply = nullptr;    
+    QString m_currentSentence; 
+    QByteArray m_utf8Pending;
 
-    bool m_llamaDone = false;   // š m_ollamaDone ‚©‚ç•ÏX
+    bool m_llamaDone = false;   
     bool m_speakDone = false;
     bool m_speakStartedAny = false;
     bool m_hadContent = false;

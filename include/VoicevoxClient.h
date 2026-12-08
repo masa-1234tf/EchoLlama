@@ -12,10 +12,38 @@
 #include <QUrl>
 #include <QQueue>
 #include <QBuffer>
-#include <memory>
+#include <QIODevice>
+#include <QMutex>
 #include <QTimer>
+#include <memory>
 
 class QAudioSink;
+
+class AppendableSilenceDevice : public QIODevice
+{
+public:
+    explicit AppendableSilenceDevice(QObject* parent = nullptr);
+    bool isSequential() const override { return true; }
+    qint64 bytesAvailable() const override;
+
+    void appendPcm(const QByteArray& pcm);
+    qint64 totalRealBytesWritten() const;
+    qint64 totalRealBytesServed() const;
+    bool allRealDataServed() const;   
+
+protected:
+    qint64 readData(char* data, qint64 maxSize) override;
+    qint64 writeData(const char*, qint64) override { return -1; }
+
+private:
+    mutable QMutex m_mutex;
+    QByteArray m_realPcm;
+    qint64 m_realPcmServedPos = 0;
+    qint64 m_totalRealBytesWritten = 0;
+    qint64 m_totalRealBytesServed = 0;
+    QByteArray m_silenceChunk;
+};
+
 
 class VoicevoxClient : public QObject
 {
@@ -59,10 +87,10 @@ private:
     void onPlaybackEnded();
     void pump();
     void maybeEmitFinished();
+    void cleanupSink();
 
     QNetworkAccessManager* m_manager;
     QAudioSink* m_audioSink = nullptr;
-    QBuffer                m_audioBuffer;   // 未使用: QMediaPlayer/tempFile 用
 
     QQueue<TextItem>   m_textQueue;   // テキスト待ちキュー
     QQueue<QByteArray> m_wavQueue;    // WAV 待ちキュー
@@ -75,6 +103,8 @@ private:
     bool m_sessionActive = false;
 
     const QUrl m_baseUrl{ "http://127.0.0.1:50021" };
+    AppendableSilenceDevice* m_audioSource = nullptr;
+    int m_sinkBufferDelayMs = 0;
 };
 
 #endif // VOICEVOXCLIENT_H
