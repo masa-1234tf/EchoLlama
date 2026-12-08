@@ -82,10 +82,13 @@ void VoiceAssistant::onTranscriptionReady(const QString& text)
 
     const QString systemPrompt =
         QStringLiteral(
-            "あなたは音声アシスタントです。以下のルールを厳守してください。\n"
-            "- 回答はマークダウン（**や#、箇条書きなど）を使わず、プレーンテキストで出力する。\n"
-            "- 回答は3文以内の簡潔な話し言葉で出力する。\n"
-            "- 誤字を修正して回答する。");
+            "あなたは日本語を話す音声アシスタントです。\n"
+            "以下のルールを絶対に守ってください。\n"
+            "- 必ず日本語（ひらがな、カタカナ、漢字）のみで回答すること。\n"
+            "- 絶対に韓国語（ハングル）、中国語（簡体字・繁体字）を使用しないこと。\n"
+            "- 回答はマークダウン（**や#、箇条書きなど）を使わず、プレーンテキストで出力すること。\n"
+            "- 回答は3文以内の簡潔な話し言葉で出力すること。\n"
+            "- 誤字を修正して回答すること。");
 
     m_llamaReply = m_llama.generateAsync(systemPrompt, text, /*stream=*/true);
 
@@ -95,12 +98,19 @@ void VoiceAssistant::onTranscriptionReady(const QString& text)
         this, &VoiceAssistant::onLlamaStreamFinished);
 }
 
-// ★ 1つだけに統合した onLlamaStreamReadyRead
+
 void VoiceAssistant::onLlamaStreamReadyRead()
 {
+    
+
+
     if (!m_llamaReply) return;
 
-    m_utf8Pending.append(m_llamaReply->readAll());
+    QByteArray rawData = m_llamaReply->readAll();
+    // ★追加：LlamaClientから届いた生のバイト列を16進数で出力
+    qDebug() << "[VoiceAssistant] received raw bytes:" << rawData.toHex();
+
+    m_utf8Pending.append(rawData);
 
     // --- 完全な UTF-8 シーケンスだけ切り出す ---
     qsizetype safeEnd = 0;
@@ -112,24 +122,32 @@ void VoiceAssistant::onLlamaStreamReadyRead()
         else if ((c & 0xE0) == 0xC0) len = 2;
         else if ((c & 0xF0) == 0xE0) len = 3;
         else if ((c & 0xF8) == 0xF0) len = 4;
-        else                         len = 1;   // 不正バイトはそのまま流して U+FFFD 化
+        else                         len = 1;   // 不正バイト
 
         if (i + len > m_utf8Pending.size()) break;   // 途中で切れている → 保留
         i += len;
         safeEnd = i;
     }
 
-    if (safeEnd == 0) return;   // まだ1文字分も揃っていない
+    if (safeEnd == 0) return;
 
     const QByteArray complete = m_utf8Pending.left(safeEnd);
     m_utf8Pending = m_utf8Pending.mid(safeEnd);
 
     QString text = QString::fromUtf8(complete);
+
     text.replace(QChar('\n'), QChar(' '));
     text.replace(QChar('\r'), QChar(' '));
 
+    // 特殊トークン文字列が漏れ出した場合のフィルター
+    text.remove("<end_of_turn>");
+    text.remove("<start_of_turn>");
+    text.remove("<eos>");
+    text.remove("<bos>");
+
     m_currentSentence += text;
     checkSentenceBoundary();
+    qDebug().noquote() << "[VoiceAssistant] decoded text:" << text;
 }
 
 void VoiceAssistant::checkSentenceBoundary()

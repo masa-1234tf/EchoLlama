@@ -11,7 +11,7 @@
     - [Hugging Face](https://huggingface.co/models?library=gguf) などから好みのモデル（例: `Llama-3.2-3B-Instruct-Q4_K_M.gguf` や `Qwen2.5-7B-Instruct-Q4_K_M.gguf`）をダウンロードし、アプリケーションの実行ディレクトリにある `models` フォルダ内に配置してください。
 - **VOICEVOX**: [VOICEVOX ENGINE](https://github.com/VOICEVOX/voicevox_engine/releases) がインストールされていること。
     - アプリ起動時に自動で起動を試みます。
-- RTX 3070 以上のGPU（推奨）
+- VRAM8GB以上のGPU推奨　（例　RTX3070
 
 ### 使い方
 1. アプリを起動すると、`models` フォルダ内の GGUF モデルの一覧が表示されるので、使用するモデルを選択します。
@@ -31,3 +31,5 @@
 1. リポジトリをクローンします。`whisper.cpp` と `llama.cpp` をサブモジュールとして使用しているため、`--recursive` オプションを付けてください。
    ```bash
    git clone --recursive https://github.com/masa-1234tf/EchoLlama.git
+
+

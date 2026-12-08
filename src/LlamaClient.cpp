@@ -47,18 +47,19 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
     bool stream) {
     auto* reply = new LlamaStreamReply(this);
     llama_memory_clear(llama_get_memory(m_ctx), true);
-    // ChatML 形式でプロンプトを手動構築（Llama-3, Qwen などで高い互換性）
-    std::string promptStr;
-    promptStr += "<|im_start|>system\n";
-    promptStr += systemPrompt.toStdString() + "<|im_end|>\n";
-    promptStr += "<|im_start|>user\n";
-    promptStr += userPrompt.toStdString() + "<|im_end|>\n";
-    promptStr += "<|im_start|>assistant\n";
 
-    // バックグラウンドスレッドで推論を実行
+    // --- プロンプト構築 (Gemma用) ---
+    std::string promptStr;
+    // 手動の <bos> を削除（二重BOS防止）
+    promptStr += "<end_of_turn>user\n";
+    promptStr += "<start_of_turn>user\n";
+    promptStr += systemPrompt.toStdString() + "\n\n" + userPrompt.toStdString();
+    promptStr += "<end_of_turn>\n<start_of_turn>model\n";
+
     QThread* thread = QThread::create([this, reply, promptStr]() {
-        // --- トークン化 ---
         const llama_vocab* vocab = llama_model_get_vocab(m_model);
+
+        // 第二引数群: add_special は true にして、トークナイザに任せる
         int n_tokens = -llama_tokenize(vocab, promptStr.c_str(),
             promptStr.size(), nullptr, 0, true, true);
         std::vector<llama_token> tokens(n_tokens);
@@ -69,7 +70,6 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
             return;
         }
 
-        // --- プロンプトのデコード ---
         llama_batch batch = llama_batch_get_one(tokens.data(), tokens.size());
         if (llama_decode(m_ctx, batch) != 0) {
             qWarning() << "llama.cpp: プロンプトのデコードに失敗";
@@ -77,20 +77,20 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
             return;
         }
 
-        // --- サンプラー設定 ---
         auto* smpl = llama_sampler_chain_init(llama_sampler_chain_default_params());
-        llama_sampler_chain_add(smpl, llama_sampler_init_temp(0.0f));
-        llama_sampler_chain_add(smpl, llama_sampler_init_greedy());
+        llama_sampler_chain_add(smpl, llama_sampler_init_top_k(40));
+        llama_sampler_chain_add(smpl, llama_sampler_init_top_p(0.9f, 1));
+        llama_sampler_chain_add(smpl, llama_sampler_init_temp(0.2f));
+        llama_sampler_chain_add(smpl, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
 
-        // --- 生成ループ ---
         const int max_new_tokens = 70;
         for (int i = 0; i < max_new_tokens; ++i) {
             llama_token id = llama_sampler_sample(smpl, m_ctx, -1);
             llama_sampler_accept(smpl, id);
 
+            // ★修正2: 本来の終了トークン(eog)だけでループを抜ける
             if (llama_vocab_is_eog(vocab, id)) break;
 
-            // トークンをテキストに変換
             char buf[256];
             int len = llama_token_to_piece(vocab, id, buf, sizeof(buf), 0, false);
             if (len > 0) {
@@ -100,7 +100,6 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
                     }, Qt::QueuedConnection);
             }
 
-            // 次のトークンをデコード
             llama_batch next = llama_batch_get_one(&id, 1);
             if (llama_decode(m_ctx, next) != 0) break;
         }
