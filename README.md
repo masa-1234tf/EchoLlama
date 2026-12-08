@@ -1,4 +1,4 @@
-# リアルタイム音声対話アプリ EchoLlama (llama.cpp版)
+# リアルタイム音声対話アプリ EchoLlama 
 
 ## 概要
 マイク音声を文字起こしし、ローカルに組み込まれた `llama.cpp` を用いて回答を生成し、VOICEVOXで読み上げるリアルタイムトークアプリケーションです。
@@ -30,4 +30,4 @@
 #### ビルド手順
 1. リポジトリをクローンします。`whisper.cpp` と `llama.cpp` をサブモジュールとして使用しているため、`--recursive` オプションを付けてください。
    ```bash
-   git clone --recursive https://github.com/yourname/EchoLlama.git
+   git clone --recursive https://github.com/masa-1234tf/EchoLlama.git

@@ -93,12 +93,12 @@ int main(int argc, char* argv[]) {
     VoicevoxClient voicevox;
     int speakerId = -1;
     if (VoicevoxClient::ensureEngineRunning()) {
-        voicevox.warmup();
-        speakerId = selectSpeaker(voicevox);
+        speakerId = selectSpeaker(voicevox);                // ★ 先に話者を選ぶ
         if (speakerId < 0) {
             qCritical() << "話者の選択に失敗しました。終了します。";
             return 1;
         }
+        voicevox.warmup(speakerId);                         // ★ 選んだ話者で温める
     }
     else {
         qWarning() << "==================================================================";

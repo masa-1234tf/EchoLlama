@@ -5,13 +5,10 @@
 class QIODevice;
 class WhisperTranscriber;
 
-// QIODevice から流れてくる PCM を一定バッファサイズごとに区切って
-// WhisperTranscriber に渡すパイプライン。
 class SpeechPipeline : public QObject {
     Q_OBJECT
 public:
     explicit SpeechPipeline(WhisperTranscriber& transcriber,
-        int targetBufferSize = 96000, //  約3秒 (16k * 2byte)
         QObject* parent = nullptr);
 
     void attach(QIODevice* stream);
@@ -26,11 +23,18 @@ private slots:
     void onReadyRead();
 
 private:
-    void processChunk(const QByteArray& buffer);
+    void processFrame(const QByteArray& frame);
+    void submitUtterance();
+    void resetUtterance();
 
     WhisperTranscriber& m_transcriber;
-    int                 m_targetBufferSize;
-    QByteArray          m_buffer;
+
+    QByteArray m_buffer;      // 20ms フレームに切り出す作業バッファ
+    QByteArray m_utterance;   // 現在の発話バッファ
+
+    int  m_voicedMs = 0;
+    int  m_silenceMs = 0;
+
     QMetaObject::Connection m_connection;
-    bool                m_paused = false;
+    bool m_paused = false;
 };

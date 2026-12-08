@@ -41,7 +41,7 @@ public:
     void finishInput();
 
     // ウォームアップ: VOICEVOX エンジン + オーディオデバイスのウォームアップ
-    void warmup(int timeoutMs = 5000);
+    void warmup(int speakerId, int timeoutMs = 5000);
 
 signals:
     void speakStarted();

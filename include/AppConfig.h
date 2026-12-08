@@ -41,9 +41,6 @@ namespace AppConfig {
     // VOICEVOX 起動待ちの最大ポーリング回数: 30回
     // 1.5秒 × 30回 = 最大約45秒待つ想定
     inline constexpr int kVoicevoxStartupMaxPolls = 30;
-    // VOICEVOX 起動確認・接続時のタイムアウト: 5000ms = 5秒
-    inline constexpr int kVoicevoxStartupTimeoutMs = 5000;
-    // 発話終了後のクールダウン時間: 2000ms = 2秒
     // 連続発話や音声認識の誤反応を防ぐための待ち時間
     inline constexpr int kPostSpeechCooldownMs = 2000;
 }

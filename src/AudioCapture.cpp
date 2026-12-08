@@ -70,7 +70,7 @@ bool AudioCapture::start(const QAudioDevice& device, const QAudioFormat& format,
     }
 
     m_source = new QAudioSource(device, format, parent);
-
+    m_source->setBufferSize(format.bytesForDuration(50000));
     // 防御2: QAudioSource が実際にそのフォーマットを採用したか
     const QAudioFormat actual = m_source->format();
     if (actual.sampleRate() != 16000

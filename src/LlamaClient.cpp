@@ -27,8 +27,8 @@ bool LlamaClient::loadModel(const QString& ggufPath) {
     }
 
     llama_context_params cparams = llama_context_default_params();
-    cparams.n_ctx = 4096;   // コンテキスト長
-    cparams.n_threads = QThread::idealThreadCount();
+    cparams.n_ctx = 2048;   // コンテキスト長
+    cparams.n_threads = std::min(8, QThread::idealThreadCount());
 
     m_ctx = llama_init_from_model(m_model, cparams);
     if (!m_ctx) {
@@ -46,8 +46,8 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
     const QString& userPrompt,
     bool stream) {
     auto* reply = new LlamaStreamReply(this);
-
-    // ★ 修正1: ChatML 形式でプロンプトを手動構築（Llama-3, Qwen などで高い互換性）
+    llama_memory_clear(llama_get_memory(m_ctx), true);
+    // ChatML 形式でプロンプトを手動構築（Llama-3, Qwen などで高い互換性）
     std::string promptStr;
     promptStr += "<|im_start|>system\n";
     promptStr += systemPrompt.toStdString() + "<|im_end|>\n";

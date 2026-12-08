@@ -78,7 +78,6 @@ void VoiceAssistant::onTranscriptionReady(const QString& text)
     m_speakStartedAny = false;
     m_hadContent = false;
     m_currentSentence.clear();
-    m_llamaBytes.clear();
 
     const QString systemPrompt =
         QStringLiteral(
@@ -151,30 +150,15 @@ void VoiceAssistant::enqueueSentence(const QString& sentence)
     qDebug().noquote() << "[VOICEVOX]" << sentence;
     m_speakStartedAny = true;
     m_voicevox.speak(sentence, m_speakerId);
-    if (!m_speakStartedAny) {
-        if (!m_hadContent) {
-            qWarning() << "[llama.cpp] 応答が空でした。";
-            m_state = State::Idle;
-            return;
-        }
-        m_state = State::CoolingDown;
-        QTimer::singleShot(AppConfig::kPostSpeechCooldownMs, this, [this]() {
-            if (m_state != State::CoolingDown) return;
-            m_state = State::Idle;
-            m_pipeline.resume();
-            qDebug() << "→ 次の発話を待機中...";
-            });
-        return;
-    }
 
-    m_voicevox.finishInput();
-    maybeFinishSession();
 }
 
 void VoiceAssistant::onLlamaStreamFinished()
 {
     m_llamaDone = true;
 
+    // 残っている文（句点未満で終わった分）を enqueue する。
+    // この中で m_speakStartedAny が更新される可能性がある。
     flushSentence();
 
     if (m_llamaReply) {
@@ -182,11 +166,16 @@ void VoiceAssistant::onLlamaStreamFinished()
         m_llamaReply = nullptr;
     }
 
+    // ★ LLM の生成が完全に終わったので、ここで初めて「入力終了」を宣言。
+    //   VoicevoxClient 側は全キュー再生後に speakFinished を1回だけ emit する。
+    m_voicevox.finishInput();
+
+    // ---- 以降は「喋るものがあったか」で分岐 ----
     if (!m_speakStartedAny) {
+        // speak が一度も走っていない＝speakFinished は永久に来ない。
+        // 空応答（もしくは VOICEVOX 無しモード）なので自前でクールダウンへ。
         if (!m_hadContent) {
             qWarning() << "[llama.cpp] 応答が空でした。";
-            m_state = State::Idle;
-            return;
         }
         m_state = State::CoolingDown;
         QTimer::singleShot(AppConfig::kPostSpeechCooldownMs, this, [this]() {
@@ -198,7 +187,8 @@ void VoiceAssistant::onLlamaStreamFinished()
         return;
     }
 
-    m_voicevox.finishInput();
+    // speak が走っているので onSpeakFinished 側で maybeFinishSession される。
+    // ここでも一応呼んでおく（speak が即終わっていた場合の取りこぼし防止）。
     maybeFinishSession();
 }
 

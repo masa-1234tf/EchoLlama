@@ -546,15 +546,15 @@ bool VoicevoxClient::ensureEngineRunning() {
     delete process;
     return false;
 }
-void VoicevoxClient::warmup(int timeoutMs)
+void VoicevoxClient::warmup(int speakerId, int timeoutMs)
 {
     // ---- 1. VOICEVOX 合成エンジンのウォームアップ ----
-    qDebug() << "VOICEVOX 合成エンジンのウォームアップ中...";
+    qDebug() << "VOICEVOX 合成エンジンのウォームアップ中 (speakerId =" << speakerId << ")...";
     {
         QUrl url = m_baseUrl.resolved(QUrl("/audio_query"));
         QUrlQuery query;
         query.addQueryItem("text", "ウォームアップ");
-        query.addQueryItem("speaker", "1");
+        query.addQueryItem("speaker", QString::number(speakerId));
         url.setQuery(query);
 
         QNetworkRequest req(url);
@@ -583,7 +583,7 @@ void VoicevoxClient::warmup(int timeoutMs)
 
             QUrl synthUrl = m_baseUrl.resolved(QUrl("/synthesis"));
             QUrlQuery sq;
-            sq.addQueryItem("speaker", "1");
+            sq.addQueryItem("speaker", QString::number(speakerId));
             synthUrl.setQuery(sq);
 
             QNetworkRequest sreq(synthUrl);
