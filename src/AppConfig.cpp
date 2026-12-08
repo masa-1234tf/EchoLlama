@@ -12,7 +12,8 @@ namespace {
 namespace AppConfig {
 
     QString whisperModelPath() {
-        return QDir(modelDir()).filePath("ggml-large-v3-turbo.bin");
+        //return QDir(modelDir()).filePath("ggml-large-v3-turbo.bin");
+        return QDir(modelDir()).filePath("ggml-large-v3-turbo-q5_0.bin");
     }
 
     QString vadModelPath() {
