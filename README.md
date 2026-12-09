@@ -28,9 +28,5 @@
 - Qt 6 (Core, Multimedia, LinguistTools, Svg)
 - CUDA Toolkit
 
-#### ビルド手順
-1. リポジトリをクローンします。`whisper.cpp` と `llama.cpp` をサブモジュールとして使用しているため、`--recursive` オプションを付けてください。
-   ```bash
-   git clone --recursive https://github.com/masa-1234tf/EchoLlama.git
 
 
