@@ -144,6 +144,8 @@ void VoiceAssistant::onLlamaStreamReadyRead()
     text.remove("<start_of_turn>");
     text.remove("<eos>");
     text.remove("<bos>");
+    text.remove("<|im_end|>");
+    text.remove("<|im_start|>");
 
     m_currentSentence += text;
     checkSentenceBoundary();
@@ -179,16 +181,26 @@ void VoiceAssistant::flushSentence()
 
 void VoiceAssistant::enqueueSentence(const QString& sentence)
 {
+    QString clean = sentence;
+    clean.remove("<|im_end|>");
+    clean.remove("|im_end|");
+    clean.remove("<|im_start|>");
+    clean.remove("<end_of_turn>");
+    clean.remove("<start_of_turn>");
+    clean = clean.trimmed();
+
+    if (!hasContent(clean)) return;
+
     m_hadContent = true;
 
     if (m_speakerId < 0) {
-        qDebug().noquote() << "[Assistant]" << sentence;
+        qDebug().noquote() << "[Assistant]" << clean;
         return;
     }
 
-    qDebug().noquote() << "[VOICEVOX]" << sentence;
+    qDebug().noquote() << "[VOICEVOX]" << clean;
     m_speakStartedAny = true;
-    m_voicevox.speak(sentence, m_speakerId);
+    m_voicevox.speak(clean, m_speakerId);
 }
 
 // ★ 消えていた onLlamaStreamFinished を復元し、保留分のフラッシュをここで行う

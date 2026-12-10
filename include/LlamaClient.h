@@ -4,6 +4,7 @@
 #include <QByteArray>
 #include <QString>
 #include <QStringList>
+#include <QThread>
 
 #include "llama.h"
 
@@ -35,5 +36,6 @@ private:
     llama_context* m_ctx = nullptr;
     QString        m_chatTemplate;
 
+    QThread* m_workerThread = nullptr;
     friend class LlamaStreamReply;
 };
