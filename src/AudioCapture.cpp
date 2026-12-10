@@ -41,21 +41,7 @@ QAudioDevice AudioCapture::selectDeviceFromStdin() {
     return inputs[idx];
 }
 
-QAudioFormat AudioCapture::determineFormat(const QAudioDevice& device) {
-    QAudioFormat format;
-    format.setSampleRate(16000);
-    format.setChannelCount(1);
-    format.setSampleFormat(QAudioFormat::Int16);
 
-    if (!device.isFormatSupported(format)) {
-        format = device.preferredFormat();
-        qWarning() << "16kHz mono Int16 not supported, falling back to:" << format;
-    }
-    else {
-        qDebug() << "指定したフォーマットはサポートされています。";
-    }
-    return format;
-}
 
 bool AudioCapture::start(const QAudioDevice& device, const QAudioFormat& format,
     QObject* parent) {
@@ -102,6 +88,8 @@ void AudioCapture::stop() {
     }
     m_stream = nullptr;
 }
+
+
 bool AudioCapture::determineFormat(const QAudioDevice& device, QAudioFormat* outFormat) {
     if (!outFormat) return false;
 

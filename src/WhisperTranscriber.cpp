@@ -4,14 +4,12 @@
 #include <algorithm>
 
 WhisperTranscriber::~WhisperTranscriber() {
-    if (m_vadCtx) { whisper_vad_free(m_vadCtx); m_vadCtx = nullptr; }
-    if (m_ctx) {whisper_free(m_ctx);m_ctx = nullptr;
-    }
+    if (m_ctx) { whisper_free(m_ctx); m_ctx = nullptr; }
 }
 
 bool WhisperTranscriber::load(const QString& modelPath, const QString& vadModelPath) {
-    if (m_ctx) {whisper_free(m_ctx);m_ctx = nullptr;}
-    if (m_vadCtx) { whisper_vad_free(m_vadCtx); m_vadCtx = nullptr; }
+    if (m_ctx) { whisper_free(m_ctx); m_ctx = nullptr; }
+
     whisper_context_params cparams = whisper_context_default_params();
     cparams.use_gpu = true;
 
@@ -22,18 +20,13 @@ bool WhisperTranscriber::load(const QString& modelPath, const QString& vadModelP
         return false;
     }
 
-    // whisper_full 実行中ずっと有効な領域として保持する。
+    // VAD は whisper_full 実行中ずっと有効な領域として保持。
     m_vadModelPath = vadModelPath.toUtf8();
-    whisper_vad_context_params vparams = whisper_vad_default_context_params();
-    m_vadCtx = whisper_vad_init_from_file_with_params(m_vadModelPath.constData(), vparams);
-    if (!m_vadCtx) {
-        qWarning() << "VADモデルの読み込みに失敗（VADなしで動作します）:" << vadModelPath;
-        // VAD が無くても Whisper は動くので致命的ではない
-    }
 
     qDebug() << "Whisperモデルの読み込みに成功しました。";
     return true;
 }
+
 
 QString WhisperTranscriber::transcribe(const std::vector<float>& pcmf32) {
     QMutexLocker locker(&m_mutex);

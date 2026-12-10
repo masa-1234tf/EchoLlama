@@ -23,7 +23,6 @@ public:
 
 private:
     whisper_context* m_ctx = nullptr;
-    whisper_vad_context* m_vadCtx = nullptr;
     // whisper_full_params.vad_model_path (const char*) として参照されるために保持。
     QByteArray m_vadModelPath;
     mutable QMutex   m_mutex;

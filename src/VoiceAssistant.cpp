@@ -1,13 +1,13 @@
-﻿#include "VoiceAssistant.h"
-
-#include <QDebug>
-#include <QTimer>
-
-#include "AppConfig.h"
+﻿#include "AppConfig.h"
 #include "LlamaClient.h"
 #include "LlamaStreamReply.h"
 #include "SpeechPipeline.h"
 #include "VoicevoxClient.h"
+#include "VoiceAssistant.h"
+
+#include <QDebug>
+#include <QTimer>
+
 
 namespace {
 

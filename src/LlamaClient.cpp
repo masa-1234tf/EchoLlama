@@ -5,6 +5,7 @@
 #include <string>
 #include <QDebug>
 #include <QThread>
+#include <cstring>
 
 LlamaClient::LlamaClient(QObject* parent) : QObject(parent) {
     llama_backend_init();
@@ -36,7 +37,8 @@ bool LlamaClient::loadModel(const QString& ggufPath) {
     }
 
     llama_context_params cparams = llama_context_default_params();
-    cparams.n_ctx = 2048;
+    cparams.n_ctx = 4096;
+    m_nCtx = cparams.n_ctx;
     cparams.n_threads = std::max(1, std::min(8, QThread::idealThreadCount()));
 
     m_ctx = llama_init_from_model(m_model, cparams);
@@ -51,67 +53,59 @@ bool LlamaClient::loadModel(const QString& ggufPath) {
     return true;
 }
 
-// llama_tokenize_single の代替として、llama_tokenize を使って "<|im_end|>" をトークン化し、最初のトークンを取得する
-static llama_token get_im_end_token(const llama_vocab* vocab) {
-    const char* im_end_str = "<|im_end|>";
-    llama_token token_buf[8];
-    int n = llama_tokenize(vocab, im_end_str, static_cast<int>(strlen(im_end_str)), token_buf, 8, /*add_special=*/true, /*parse_special=*/true);
-    if (n > 0) {
-        return token_buf[0];
-    }
-    return LLAMA_TOKEN_NULL;
-}
-
 
 LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
     const QString& userPrompt,
-    bool stream) {
+    bool stream)
+{
     auto* reply = new LlamaStreamReply(this);
 
     if (!m_model || !m_ctx) {
         qWarning() << "LlamaClient: モデルがロードされていません";
-        QMetaObject::invokeMethod(reply, [reply]() { reply->finish(); }, Qt::QueuedConnection);
+        QMetaObject::invokeMethod(reply, [reply]() { reply->finish(); },
+            Qt::QueuedConnection);
         return reply;
     }
 
-    // 既に前のスレッドが動いている場合は安全に終了を待つ
     if (m_workerThread) {
         m_workerThread->wait();
         m_workerThread->deleteLater();
         m_workerThread = nullptr;
     }
 
-    llama_memory_clear(llama_get_memory(m_ctx), true);
-
-    // ------------------------------------------------------------------
-    // 1. チャットメッセージを構築
-    // ------------------------------------------------------------------
-    const std::string systemStr = systemPrompt.toStdString();
-    const std::string userStr = userPrompt.toStdString();
-
-    std::vector<llama_chat_message> messages = {
-        { "system", systemStr.c_str() },
-        { "user",   userStr.c_str()   },
-    };
-
-    // ------------------------------------------------------------------
-    // 2. テンプレートの取得
-    // ------------------------------------------------------------------
-    std::string tmplStr;
-    const char* tmpl = nullptr;
-
-    if (!m_chatTemplate.isEmpty()) {
-        tmplStr = m_chatTemplate.toStdString();
-        tmpl = tmplStr.c_str();
+    // 1. 今回のユーザー発話を履歴に追加
+    if (!userPrompt.trimmed().isEmpty()) {
+        m_history.append({ "user", userPrompt });
     }
-    else {
+    while (m_history.size() > kMaxHistoryTurns) {
+        m_history.removeFirst();
+    }
+
+    // 2. 履歴からプロンプトを組み立てるヘルパー
+    auto buildPrompt = [&]() -> std::string {
+        std::string sysStr = systemPrompt.toStdString();
+
+        std::vector<std::string> contentStorage;
+        contentStorage.reserve(m_history.size());
+        for (const auto& t : m_history)
+            contentStorage.push_back(t.content.toStdString());
+
+        std::vector<llama_chat_message> messages;
+        messages.reserve(m_history.size() + 1);
+        messages.push_back({ "system", sysStr.c_str() });
+        for (size_t i = 0; i < m_history.size(); ++i) {
+            const char* role = (m_history[i].role == "user") ? "user" : "assistant";
+            messages.push_back({ role, contentStorage[i].c_str() });
+        }
+
+        std::string tmplStr;
+        const char* tmpl = nullptr;
         const char* modelTmpl = llama_model_chat_template(m_model, nullptr);
         if (modelTmpl) {
             tmplStr = modelTmpl;
             tmpl = tmplStr.c_str();
         }
         else {
-            // モデルにテンプレートが無い場合は ChatML をフォールバック
             qWarning() << "LlamaClient: モデルにチャットテンプレートがありません。ChatML でフォールバックします。";
             tmplStr =
                 "{% for message in messages %}"
@@ -120,133 +114,272 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
                 "{% if add_generation_prompt %}{{ '<|im_start|>assistant\n' }}{% endif %}";
             tmpl = tmplStr.c_str();
         }
-    }
 
-    // ------------------------------------------------------------------
-    // 3. プロンプトの適用（最新の llama.cpp API 仕様）
-    // ------------------------------------------------------------------
-    const bool addAssistantPrompt = true;
-
-    // 第1引数に m_model を渡す最新の形式
-    int32_t requiredSize = llama_chat_apply_template(
-        tmpl, messages.data(), messages.size(),
-        addAssistantPrompt, nullptr, 0);
-
-    std::string promptStr;
-
-    // ------------------------------------------------------------------
-    // 4. プロンプト構築とフォールバック
-    // ------------------------------------------------------------------
-    if (requiredSize < 0) {
-        qWarning() << "LlamaClient: テンプレート適用に失敗 (size query)。手動フォールバックします。";
-
-        // テンプレート文字列に Gemma 特有のトークンが含まれているか判定
-        if (tmplStr.find("start_of_turn") != std::string::npos || tmplStr.find("end_of_turn") != std::string::npos) {
-            qDebug() << "  -> Gemma 形式でフォールバック";
-            promptStr = "<start_of_turn>user\n";
-            promptStr += systemStr + "\n\n" + userStr;
-            promptStr += "<end_of_turn>\n<start_of_turn>model\n";
-        }
-        else {
-            qDebug() << "  -> ChatML 形式でフォールバック";
-            promptStr = "<|im_start|>system\n" + systemStr + "<|im_end|>\n"
-                "<|im_start|>user\n" + userStr + "<|im_end|>\n"
-                "<|im_start|>assistant\n";
-        }
-    }
-    else {
-        promptStr.resize(static_cast<size_t>(requiredSize));
-        int32_t written = llama_chat_apply_template(
+        const bool addAssistantPrompt = true;
+        int32_t requiredSize = llama_chat_apply_template(
             tmpl, messages.data(), messages.size(),
-            addAssistantPrompt, promptStr.data(), requiredSize);
+            addAssistantPrompt, nullptr, 0);
 
-        if (written < 0) {
-            qWarning() << "LlamaClient: テンプレート適用に失敗 (apply)。手動フォールバックします。";
-            if (tmplStr.find("start_of_turn") != std::string::npos) {
-                promptStr = "<start_of_turn>user\n" + systemStr + "\n\n" + userStr + "<end_of_turn>\n<start_of_turn>model\n";
+        std::string prompt;
+        if (requiredSize < 0) {
+            qWarning() << "LlamaClient: テンプレート適用に失敗 (size query)。手動フォールバックします。";
+            const bool gemma =
+                tmplStr.find("start_of_turn") != std::string::npos ||
+                tmplStr.find("end_of_turn") != std::string::npos;
+            if (gemma) {
+                bool firstUser = true;
+                for (const auto& t : m_history) {
+                    if (t.role == "user") {
+                        prompt += "<start_of_turn>user\n";
+                        if (firstUser) {
+                            prompt += sysStr + "\n\n";
+                            firstUser = false;
+                        }
+                        prompt += t.content.toStdString() + "<end_of_turn>\n";
+                    }
+                    else {
+                        prompt += "<start_of_turn>model\n"
+                            + t.content.toStdString() + "<end_of_turn>\n";
+                    }
+                }
+                prompt += "<start_of_turn>model\n";
             }
             else {
-                promptStr = "<|im_start|>system\n" + systemStr + "<|im_end|>\n"
-                    "<|im_start|>user\n" + userStr + "<|im_end|>\n"
-                    "<|im_start|>assistant\n";
+                prompt = "<|im_start|>system\n" + sysStr + "<|im_end|>\n";
+                for (const auto& t : m_history) {
+                    prompt += "<|im_start|>"
+                        + std::string(t.role == "user" ? "user" : "assistant")
+                        + "\n" + t.content.toStdString() + "<|im_end|>\n";
+                }
+                prompt += "<|im_start|>assistant\n";
             }
         }
         else {
-            promptStr.resize(static_cast<size_t>(written));
+            prompt.resize(requiredSize);
+            int32_t written = llama_chat_apply_template(
+                tmpl, messages.data(), messages.size(),
+                addAssistantPrompt, prompt.data(), requiredSize);
+            if (written < 0) {
+                qWarning() << "LlamaClient: テンプレート適用に失敗 (apply)。手動フォールバックします。";
+                // 同じフォールバックを再構築
+                const bool gemma =
+                    tmplStr.find("start_of_turn") != std::string::npos;
+                if (gemma) {
+                    bool firstUser = true;
+                    for (const auto& t : m_history) {
+                        if (t.role == "user") {
+                            prompt += "<start_of_turn>user\n";
+                            if (firstUser) { prompt += sysStr + "\n\n"; firstUser = false; }
+                            prompt += t.content.toStdString() + "<end_of_turn>\n";
+                        }
+                        else {
+                            prompt += "<start_of_turn>model\n"
+                                + t.content.toStdString() + "<end_of_turn>\n";
+                        }
+                    }
+                    prompt += "<start_of_turn>model\n";
+                }
+                else {
+                    prompt = "<|im_start|>system\n" + sysStr + "<|im_end|>\n";
+                    for (const auto& t : m_history) {
+                        prompt += "<|im_start|>"
+                            + std::string(t.role == "user" ? "user" : "assistant")
+                            + "\n" + t.content.toStdString() + "<|im_end|>\n";
+                    }
+                    prompt += "<|im_start|>assistant\n";
+                }
+            }
+            else {
+                prompt.resize(written);
+            }
         }
+        return prompt;
+        };
+
+    // 3. プロンプト生成 + コンテキスト超過なら履歴を古い順に間引く
+    const llama_vocab* vocab = llama_model_get_vocab(m_model);
+    const int max_new_tokens = 70;
+
+    std::string promptStr = buildPrompt();
+    int n_prompt_tokens = -llama_tokenize(
+        vocab, promptStr.c_str(), promptStr.size(), nullptr, 0, true, true);
+
+    while (n_prompt_tokens + max_new_tokens > m_nCtx && m_history.size() > 1) {
+        m_history.removeFirst();
+        promptStr = buildPrompt();
+        n_prompt_tokens = -llama_tokenize(
+            vocab, promptStr.c_str(), promptStr.size(), nullptr, 0, true, true);
     }
 
-    qDebug().noquote() << "[LlamaClient] formatted prompt:\n" << QString::fromStdString(promptStr);
+    if (n_prompt_tokens <= 0) {
+        qWarning() << "LlamaClient: プロンプトのトークン化に失敗";
+        QMetaObject::invokeMethod(reply, [reply]() { reply->finish(); },
+            Qt::QueuedConnection);
+        return reply;
+    }
 
-    // ------------------------------------------------------------------
-    // 5. 非同期生成処理
-    // ------------------------------------------------------------------
-    m_workerThread = QThread::create([this, reply, promptStr = std::move(promptStr)]() {
-        const llama_vocab* vocab = llama_model_get_vocab(m_model);
+    qDebug().noquote() << "[LlamaClient] formatted prompt:\n"
+        << QString::fromStdString(promptStr);
+    qDebug() << "[LlamaClient] history turns =" << m_history.size()
+        << " prompt tokens =" << n_prompt_tokens;
 
-        int n_tokens = -llama_tokenize(vocab, promptStr.c_str(),
-            promptStr.size(), nullptr, 0, true, true);
-        std::vector<llama_token> tokens(n_tokens);
-        if (llama_tokenize(vocab, promptStr.c_str(), promptStr.size(),
-            tokens.data(), tokens.size(), true, true) < 0) {
-            qWarning() << "llama.cpp: トークン化に失敗";
-            QMetaObject::invokeMethod(reply, [reply]() { reply->finish(); }, Qt::QueuedConnection);
-            return;
-        }
+    // 4. 生成（KV キャッシュは全再デコードなので毎回クリア）
+    llama_memory_clear(llama_get_memory(m_ctx), true);
 
-        llama_batch batch = llama_batch_get_one(tokens.data(), tokens.size());
-        if (llama_decode(m_ctx, batch) != 0) {
-            qWarning() << "llama.cpp: プロンプトのデコードに失敗";
-            QMetaObject::invokeMethod(reply, [reply]() { reply->finish(); }, Qt::QueuedConnection);
-            return;
-        }
+    m_workerThread = QThread::create(
+        [this, reply, promptStr = std::move(promptStr)]() {
+            const llama_vocab* v = llama_model_get_vocab(m_model);
 
-        auto* smpl = llama_sampler_chain_init(llama_sampler_chain_default_params());
-        llama_sampler_chain_add(smpl, llama_sampler_init_top_k(40));
-        llama_sampler_chain_add(smpl, llama_sampler_init_top_p(0.9f, 1));
-        llama_sampler_chain_add(smpl, llama_sampler_init_temp(0.2f));
-        llama_sampler_chain_add(smpl, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
-
-        const int max_new_tokens = 70;
-        const std::vector<std::string> stop_words = {
-            "<|im_end|>",
-            "<|im_start|>",
-            "<end_of_turn>",
-            "<start_of_turn>"
-        };
-        for (int i = 0; i < max_new_tokens; ++i) {
-            llama_token id = llama_sampler_sample(smpl, m_ctx, -1);
-            llama_sampler_accept(smpl, id);
-
-            if (llama_vocab_is_eog(vocab, id)) break;
-            static const llama_token im_end_token = get_im_end_token(vocab);
-            if (id == im_end_token) {
-                break;
-            }
-            char buf[256];
-            int len = llama_token_to_piece(vocab, id, buf, sizeof(buf), 0, false);
-            if (len > 0) {
-                QByteArray piece(buf, len);
-                QMetaObject::invokeMethod(reply, [reply, piece]() {
-                    reply->appendData(piece);
-                    }, Qt::QueuedConnection);
+            int n_tokens = -llama_tokenize(v, promptStr.c_str(), promptStr.size(),
+                nullptr, 0, true, true);
+            std::vector<llama_token> tokens(n_tokens);
+            if (llama_tokenize(v, promptStr.c_str(), promptStr.size(),
+                tokens.data(), tokens.size(), true, true) < 0) {
+                qWarning() << "llama.cpp: トークン化に失敗";
+                QMetaObject::invokeMethod(reply, [reply]() { reply->finish(); },
+                    Qt::QueuedConnection);
+                return;
             }
 
-            llama_batch next = llama_batch_get_one(&id, 1);
-            if (llama_decode(m_ctx, next) != 0) break;
-        }
+            llama_batch batch = llama_batch_get_one(tokens.data(), tokens.size());
+            if (llama_decode(m_ctx, batch) != 0) {
+                qWarning() << "llama.cpp: プロンプトのデコードに失敗";
+                QMetaObject::invokeMethod(reply, [reply]() { reply->finish(); },
+                    Qt::QueuedConnection);
+                return;
+            }
 
-        llama_sampler_free(smpl);
-        QMetaObject::invokeMethod(reply, [reply]() { reply->finish(); }, Qt::QueuedConnection);
+            auto* smpl = llama_sampler_chain_init(llama_sampler_chain_default_params());
+            llama_sampler_chain_add(smpl, llama_sampler_init_top_k(40));
+            llama_sampler_chain_add(smpl, llama_sampler_init_top_p(0.9f, 1));
+            llama_sampler_chain_add(smpl, llama_sampler_init_temp(0.2f));
+            llama_sampler_chain_add(smpl, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
+            const std::vector<std::string> stopStrings = {
+                "<|im_end|>", "<|im_start|>",
+                "<|eot_id|>", "<|eom_id|>",
+                "<end_of_turn>", "<start_of_turn>",
+                "<|end|>", "<|user|>", "<|assistant|>", "<|system|>",
+                "<|endoftext|>",
+            };
+
+            QByteArray pending;        // 断片保留バッファ（停止文字列の prefix を保持）
+            QByteArray fullResponse;   // 履歴保存用のクリーンな応答
+
+            // pending を走査して、安全に出力できる分だけ reply へ流す。
+            // 戻り値: true=継続, false=停止文字列を検出して打ち切り
+            auto processPending = [&](bool flush) -> bool {
+                while (!pending.isEmpty()) {
+                    const std::string pendStr(pending.constData(), pending.size());
+
+                    // 停止文字列を検索（複数あれば最も早い位置）
+                    size_t earliest = std::string::npos;
+                    for (const auto& stop : stopStrings) {
+                        size_t pos = pendStr.find(stop);
+                        if (pos != std::string::npos &&
+                            (earliest == std::string::npos || pos < earliest)) {
+                            earliest = pos;
+                        }
+                    }
+
+                    if (earliest != std::string::npos) {
+                        // 停止文字列の手前までを出力して打ち切り
+                        if (earliest > 0) {
+                            QByteArray chunk = pending.left(static_cast<int>(earliest));
+                            fullResponse.append(chunk);
+                            QMetaObject::invokeMethod(reply, [reply, chunk]() {
+                                reply->appendData(chunk);
+                                }, Qt::QueuedConnection);
+                        }
+                        pending.clear();
+                        return false;
+                    }
+
+                    if (flush) {
+                        // 最終フラッシュ
+                        if (!pending.isEmpty()) {
+                            QByteArray chunk = pending;
+                            pending.clear();
+                            fullResponse.append(chunk);
+                            QMetaObject::invokeMethod(reply, [reply, chunk]() {
+                                reply->appendData(chunk);
+                                }, Qt::QueuedConnection);
+                        }
+                        return true;
+                    }
+
+                    // 末尾が停止文字列の prefix になっているか確認
+                    int safeLen = pending.size();
+                    for (const auto& stop : stopStrings) {
+                        for (size_t plen = 1; plen <= stop.size() &&
+                            static_cast<int>(plen) <= pending.size(); ++plen) {
+                            if (std::memcmp(pending.constData() + pending.size() - plen,
+                                stop.data(), plen) == 0) {
+                                // ★ int 同士で計算して型を揃える
+                                int remaining = static_cast<int>(pending.size()) - static_cast<int>(plen);
+                                safeLen = std::min(safeLen, remaining);
+                            }
+                        }
+                    }
+
+                    // UTF-8 境界を保つ
+                    // ★ pending.at() を使って char で取り出し、符号なしにキャスト
+                    while (safeLen > 0 && safeLen < static_cast<int>(pending.size()) &&
+                        (static_cast<unsigned char>(pending.at(safeLen)) & 0xC0) == 0x80) {
+                        --safeLen;
+                    }
+
+                    if (safeLen == 0) return true;  // すべて保留
+
+                    QByteArray chunk = pending.left(safeLen);
+                    pending = pending.mid(safeLen);
+                    fullResponse.append(chunk);
+                    QMetaObject::invokeMethod(reply, [reply, chunk]() {
+                        reply->appendData(chunk);
+                        }, Qt::QueuedConnection);
+                }
+                return true;
+                };
+
+
+			const int max_new_tokens = 70;  //ここで生成するトークン数の上限を設定　今後変更する
+            QByteArray responseBytes;   // 全トークンのバイト列を蓄積
+            for (int i = 0; i < max_new_tokens; ++i) {
+                llama_token id = llama_sampler_sample(smpl, m_ctx, -1);
+                llama_sampler_accept(smpl, id);
+
+                if (llama_vocab_is_eog(v, id)) break;
+
+                char buf[256];
+                int len = llama_token_to_piece(v, id, buf, sizeof(buf), 0, false);
+                if (len > 0) {
+                    QByteArray piece(buf, len);
+                    responseBytes.append(piece);
+                    QMetaObject::invokeMethod(reply, [reply, piece]() {
+                        reply->appendData(piece);
+                        }, Qt::QueuedConnection);
+                }
+
+                llama_batch next = llama_batch_get_one(&id, 1);
+                if (llama_decode(m_ctx, next) != 0) break;
+            }
+            llama_sampler_free(smpl);
+
+            // ★ 生成結果を履歴に追加（次ターンで使われる）
+            const QString response = QString::fromUtf8(responseBytes).trimmed();
+            if (!response.isEmpty()) {
+                m_history.append({ "assistant", response });
+                while (m_history.size() > kMaxHistoryTurns)
+                    m_history.removeFirst();
+            }
+
+            QMetaObject::invokeMethod(reply, [reply]() { reply->finish(); },
+                Qt::QueuedConnection);
         });
 
     connect(m_workerThread, &QThread::finished, this, [this]() {
-        // スレッド終了時にポインタをクリア（必要に応じて deleteLater してもよい）
         m_workerThread = nullptr;
         });
 
     m_workerThread->start();
     return reply;
 }
-
-
