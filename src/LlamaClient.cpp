@@ -6,6 +6,7 @@
 #include <QDebug>
 #include <QThread>
 #include <cstring>
+#include <algorithm>
 
 LlamaClient::LlamaClient(QObject* parent) : QObject(parent) {
     llama_backend_init();
@@ -52,7 +53,6 @@ bool LlamaClient::loadModel(const QString& ggufPath) {
     qDebug() << "llama.cpp: モデルを読み込みました:" << ggufPath;
     return true;
 }
-
 
 LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
     const QString& userPrompt,
@@ -198,7 +198,7 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
 
     // 3. プロンプト生成 + コンテキスト超過なら履歴を古い順に間引く
     const llama_vocab* vocab = llama_model_get_vocab(m_model);
-    const int max_new_tokens = 70;
+    const int max_new_tokens = 70; // 上限設定
 
     std::string promptStr = buildPrompt();
     int n_prompt_tokens = -llama_tokenize(
@@ -227,15 +227,21 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
     llama_memory_clear(llama_get_memory(m_ctx), true);
 
     m_workerThread = QThread::create(
-        [this, reply, promptStr = std::move(promptStr)]() {
+        [this, reply, promptStr = std::move(promptStr), max_new_tokens]() {
             const llama_vocab* v = llama_model_get_vocab(m_model);
 
             int n_tokens = -llama_tokenize(v, promptStr.c_str(), promptStr.size(),
                 nullptr, 0, true, true);
+            if (n_tokens <= 0) {
+                qWarning() << "llama.cpp: トークン化に失敗 (worker)";
+                QMetaObject::invokeMethod(reply, [reply]() { reply->finish(); }, Qt::QueuedConnection);
+                return;
+            }
+
             std::vector<llama_token> tokens(n_tokens);
             if (llama_tokenize(v, promptStr.c_str(), promptStr.size(),
                 tokens.data(), tokens.size(), true, true) < 0) {
-                qWarning() << "llama.cpp: トークン化に失敗";
+                qWarning() << "llama.cpp: トークン化に失敗 (worker)";
                 QMetaObject::invokeMethod(reply, [reply]() { reply->finish(); },
                     Qt::QueuedConnection);
                 return;
@@ -254,6 +260,7 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
             llama_sampler_chain_add(smpl, llama_sampler_init_top_p(0.9f, 1));
             llama_sampler_chain_add(smpl, llama_sampler_init_temp(0.2f));
             llama_sampler_chain_add(smpl, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
+
             const std::vector<std::string> stopStrings = {
                 "<|im_end|>", "<|im_start|>",
                 "<|eot_id|>", "<|eom_id|>",
@@ -262,16 +269,14 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
                 "<|endoftext|>",
             };
 
-            QByteArray pending;        // 断片保留バッファ（停止文字列の prefix を保持）
+            QByteArray pending;        // 断片保留バッファ
             QByteArray fullResponse;   // 履歴保存用のクリーンな応答
 
-            // pending を走査して、安全に出力できる分だけ reply へ流す。
-            // 戻り値: true=継続, false=停止文字列を検出して打ち切り
             auto processPending = [&](bool flush) -> bool {
                 while (!pending.isEmpty()) {
                     const std::string pendStr(pending.constData(), pending.size());
 
-                    // 停止文字列を検索（複数あれば最も早い位置）
+                    // 停止文字列を検索
                     size_t earliest = std::string::npos;
                     for (const auto& stop : stopStrings) {
                         size_t pos = pendStr.find(stop);
@@ -282,7 +287,6 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
                     }
 
                     if (earliest != std::string::npos) {
-                        // 停止文字列の手前までを出力して打ち切り
                         if (earliest > 0) {
                             QByteArray chunk = pending.left(static_cast<int>(earliest));
                             fullResponse.append(chunk);
@@ -291,11 +295,10 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
                                 }, Qt::QueuedConnection);
                         }
                         pending.clear();
-                        return false;
+                        return false; // 停止検出
                     }
 
                     if (flush) {
-                        // 最終フラッシュ
                         if (!pending.isEmpty()) {
                             QByteArray chunk = pending;
                             pending.clear();
@@ -308,13 +311,12 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
                     }
 
                     // 末尾が停止文字列の prefix になっているか確認
-                    int safeLen = pending.size();
+                    int safeLen = static_cast<int>(pending.size());
                     for (const auto& stop : stopStrings) {
                         for (size_t plen = 1; plen <= stop.size() &&
                             static_cast<int>(plen) <= pending.size(); ++plen) {
                             if (std::memcmp(pending.constData() + pending.size() - plen,
                                 stop.data(), plen) == 0) {
-                                // ★ int 同士で計算して型を揃える
                                 int remaining = static_cast<int>(pending.size()) - static_cast<int>(plen);
                                 safeLen = std::min(safeLen, remaining);
                             }
@@ -322,7 +324,6 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
                     }
 
                     // UTF-8 境界を保つ
-                    // ★ pending.at() を使って char で取り出し、符号なしにキャスト
                     while (safeLen > 0 && safeLen < static_cast<int>(pending.size()) &&
                         (static_cast<unsigned char>(pending.at(safeLen)) & 0xC0) == 0x80) {
                         --safeLen;
@@ -340,9 +341,8 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
                 return true;
                 };
 
+            bool stoppedByStopString = false;
 
-			const int max_new_tokens = 70;  //ここで生成するトークン数の上限を設定　今後変更する
-            QByteArray responseBytes;   // 全トークンのバイト列を蓄積
             for (int i = 0; i < max_new_tokens; ++i) {
                 llama_token id = llama_sampler_sample(smpl, m_ctx, -1);
                 llama_sampler_accept(smpl, id);
@@ -352,20 +352,25 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
                 char buf[256];
                 int len = llama_token_to_piece(v, id, buf, sizeof(buf), 0, false);
                 if (len > 0) {
-                    QByteArray piece(buf, len);
-                    responseBytes.append(piece);
-                    QMetaObject::invokeMethod(reply, [reply, piece]() {
-                        reply->appendData(piece);
-                        }, Qt::QueuedConnection);
+                    pending.append(buf, len);
+                    if (!processPending(false)) {
+                        stoppedByStopString = true;
+                        break;
+                    }
                 }
 
                 llama_batch next = llama_batch_get_one(&id, 1);
                 if (llama_decode(m_ctx, next) != 0) break;
             }
+
+            if (!stoppedByStopString) {
+                processPending(true);
+            }
+
             llama_sampler_free(smpl);
 
-            // ★ 生成結果を履歴に追加（次ターンで使われる）
-            const QString response = QString::fromUtf8(responseBytes).trimmed();
+            // 生成結果を履歴に追加（クリーンな fullResponse を使用）
+            const QString response = QString::fromUtf8(fullResponse).trimmed();
             if (!response.isEmpty()) {
                 m_history.append({ "assistant", response });
                 while (m_history.size() > kMaxHistoryTurns)
