@@ -1,4 +1,5 @@
 ﻿#include "WhisperTranscriber.h"
+#include "AppConfig.h"
 #include <QDebug>
 #include <QMutexLocker>
 #include <algorithm>
@@ -36,23 +37,23 @@ QString WhisperTranscriber::transcribe(const std::vector<float>& pcmf32) {
     params.language = "ja";
     params.no_context = true;
     params.print_progress = false;
-    params.n_threads = 4;
+    params.n_threads = AppConfig::kWhisperThreads;
     params.no_timestamps = true;
     params.suppress_nst = true;
     params.suppress_blank = true;
-    params.no_speech_thold = 0.6f;
-    params.entropy_thold = 2.4f;
-    params.logprob_thold = -1.0f;
-    params.temperature = 0.0f;
-    params.beam_search.beam_size = 3;
+    params.no_speech_thold = AppConfig::kWhisperNoSpeechThold;
+    params.entropy_thold = AppConfig::kWhisperEntropyThold;
+    params.logprob_thold = AppConfig::kWhisperLogprobThold;
+    params.temperature = AppConfig::kWhisperTemperature;
+    params.beam_search.beam_size = AppConfig::kWhisperBeamSize;
 
     // Silero VAD
     params.vad = true;
-    params.vad_model_path = m_vadModelPath.constData();   // 元のコード
-    params.vad_params.threshold = 0.5f;
-    params.vad_params.min_speech_duration_ms = 250;
-    params.vad_params.min_silence_duration_ms = 100;
-    params.vad_params.speech_pad_ms = 30;
+    params.vad_model_path = m_vadModelPath.constData();
+    params.vad_params.threshold = AppConfig::kWhisperVadThreshold;
+    params.vad_params.min_speech_duration_ms = AppConfig::kWhisperVadMinSpeechMs;
+    params.vad_params.min_silence_duration_ms = AppConfig::kWhisperVadMinSilenceMs;
+    params.vad_params.speech_pad_ms = AppConfig::kWhisperVadSpeechPadMs;
 
     if (whisper_full(m_ctx, params, pcmf32.data(),
         static_cast<int>(pcmf32.size())) != 0) {

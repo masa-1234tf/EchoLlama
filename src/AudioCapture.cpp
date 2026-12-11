@@ -1,4 +1,5 @@
 ﻿#include "AudioCapture.h"
+#include "AppConfig.h"
 #include <QAudioSource>
 #include <QDebug>
 #include <QMediaDevices>
@@ -59,7 +60,7 @@ bool AudioCapture::start(const QAudioDevice& device, const QAudioFormat& format,
     m_source->setBufferSize(format.bytesForDuration(50000));
     // 防御2: QAudioSource が実際にそのフォーマットを採用したか
     const QAudioFormat actual = m_source->format();
-    if (actual.sampleRate() != 16000
+    if (actual.sampleRate() != AppConfig::kAudioSampleRate
         || actual.channelCount() != 1
         || actual.sampleFormat() != QAudioFormat::Int16) {
         qCritical() << "QAudioSource が要求フォーマットを尊重しませんでした。";
@@ -94,7 +95,7 @@ bool AudioCapture::determineFormat(const QAudioDevice& device, QAudioFormat* out
     if (!outFormat) return false;
 
     QAudioFormat format;
-    format.setSampleRate(16000);
+    format.setSampleRate(AppConfig::kAudioSampleRate);
     format.setChannelCount(1);
     format.setSampleFormat(QAudioFormat::Int16);
 

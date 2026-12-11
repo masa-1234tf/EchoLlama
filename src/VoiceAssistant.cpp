@@ -1,10 +1,9 @@
-﻿#include "AppConfig.h"
-#include "LlamaClient.h"
+﻿#include "LlamaClient.h"
 #include "LlamaStreamReply.h"
 #include "SpeechPipeline.h"
 #include "VoicevoxClient.h"
 #include "VoiceAssistant.h"
-
+#include "AppConfig.h"
 #include <QDebug>
 #include <QTimer>
 
@@ -101,7 +100,7 @@ void VoiceAssistant::onTranscriptionReady(const QString& text)
 
 void VoiceAssistant::onLlamaStreamReadyRead()
 {
-    
+
 
 
     if (!m_llamaReply) return;

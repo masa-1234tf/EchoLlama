@@ -1,5 +1,6 @@
 ﻿#include "LlamaClient.h"
 #include "LlamaStreamReply.h"
+#include "AppConfig.h"
 
 #include <vector>
 #include <string>
@@ -29,7 +30,7 @@ bool LlamaClient::loadModel(const QString& ggufPath) {
     if (m_model) { llama_model_free(m_model); m_model = nullptr; }
 
     llama_model_params mparams = llama_model_default_params();
-    mparams.n_gpu_layers = 99;  // 可能な限り GPU にオフロード
+    mparams.n_gpu_layers = AppConfig::kLlamaGpuLayers;;  // 可能な限り GPU にオフロード
 
     m_model = llama_model_load_from_file(ggufPath.toUtf8().constData(), mparams);
     if (!m_model) {
@@ -38,7 +39,7 @@ bool LlamaClient::loadModel(const QString& ggufPath) {
     }
 
     llama_context_params cparams = llama_context_default_params();
-    cparams.n_ctx = 4096;
+    cparams.n_ctx = AppConfig::kLlamaContextSize;
     m_nCtx = cparams.n_ctx;
     cparams.n_threads = std::max(1, std::min(8, QThread::idealThreadCount()));
 
@@ -77,7 +78,7 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
     if (!userPrompt.trimmed().isEmpty()) {
         m_history.append({ "user", userPrompt });
     }
-    while (m_history.size() > kMaxHistoryTurns) {
+    while (m_history.size() > AppConfig::kLlamaMaxHistoryTurns) {
         m_history.removeFirst();
     }
 
@@ -198,7 +199,7 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
 
     // 3. プロンプト生成 + コンテキスト超過なら履歴を古い順に間引く
     const llama_vocab* vocab = llama_model_get_vocab(m_model);
-    const int max_new_tokens = 70; // 上限設定
+    const int max_new_tokens = AppConfig::kLlamaMaxNewTokens; // 上限設定
 
     std::string promptStr = buildPrompt();
     int n_prompt_tokens = -llama_tokenize(
@@ -256,9 +257,9 @@ LlamaStreamReply* LlamaClient::generateAsync(const QString& systemPrompt,
             }
 
             auto* smpl = llama_sampler_chain_init(llama_sampler_chain_default_params());
-            llama_sampler_chain_add(smpl, llama_sampler_init_top_k(40));
-            llama_sampler_chain_add(smpl, llama_sampler_init_top_p(0.9f, 1));
-            llama_sampler_chain_add(smpl, llama_sampler_init_temp(0.2f));
+            llama_sampler_chain_add(smpl, llama_sampler_init_top_k(AppConfig::kLlamaTopK));
+            llama_sampler_chain_add(smpl, llama_sampler_init_top_p(AppConfig::kLlamaTopP, 1));
+            llama_sampler_chain_add(smpl, llama_sampler_init_temp(AppConfig::kLlamaTemperature));
             llama_sampler_chain_add(smpl, llama_sampler_init_dist(LLAMA_DEFAULT_SEED));
 
             const std::vector<std::string> stopStrings = {

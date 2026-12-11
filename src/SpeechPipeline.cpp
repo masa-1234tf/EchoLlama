@@ -1,6 +1,6 @@
 ﻿#include "SpeechPipeline.h"
 #include "WhisperTranscriber.h"
-
+#include "AppConfig.h"
 #include <QDebug>
 #include <QIODevice>
 #include <QMetaObject>
@@ -13,19 +13,6 @@
 #include <vector>
 
 namespace {
-
-    // 16kHz mono Int16 前提
-    constexpr int kSampleRate = 16000;
-    constexpr int kFrameMs = 20;                       // 20ms フレーム
-    constexpr int kFrameBytes = kSampleRate * 2 * kFrameMs / 1000;   // 640 bytes
-    constexpr int kSilenceEndMs = 300;   // この長さの無音で発話終了と判定
-    constexpr int kMinVoicedMs = 400;   // これ未満の有音はノイズとして捨てる
-    constexpr int kMaxUtteranceMs = 15000; // 15秒を超えたら強制確定
-    constexpr int kMaxUtteranceBytes = kSampleRate * 2 * kMaxUtteranceMs / 1000;
-
-    // Int16 RMS の閾値。マイク環境に応じて 300〜1500 で調整。
-    constexpr double kRmsThreshold = 500.0;
-
     std::vector<float> convertInt16ToFloat(const QByteArray& buffer) {
         const int numSamples = buffer.size() / static_cast<int>(sizeof(int16_t));
         const int16_t* pcm = reinterpret_cast<const int16_t*>(buffer.constData());
@@ -77,10 +64,10 @@ void SpeechPipeline::onReadyRead() {
     }
 
     m_buffer.append(stream->readAll());
-
-    while (m_buffer.size() >= kFrameBytes) {
-        const QByteArray frame = m_buffer.left(kFrameBytes);
-        m_buffer.remove(0, kFrameBytes);
+    const int frameBytes = AppConfig::kAudioSampleRate * 2 * AppConfig::kSpeechFrameMs / 1000;
+    while (m_buffer.size() >= frameBytes) {
+        const QByteArray frame = m_buffer.left(frameBytes);
+        m_buffer.remove(0, frameBytes);
         processFrame(frame);
     }
 }
@@ -95,32 +82,31 @@ void SpeechPipeline::processFrame(const QByteArray& frame) {
         sum += v * v;
     }
     const double rms = std::sqrt(sum / std::max(1, n));
-    const bool voiced = rms > kRmsThreshold;
+    const bool voiced = rms > AppConfig::kSpeechRmsThreshold;
 
     if (voiced) {
         m_utterance.append(frame);
-        m_voicedMs += kFrameMs;
+        m_voicedMs += AppConfig::kSpeechFrameMs;
         m_silenceMs = 0;
     }
     else {
         if (m_voicedMs > 0) {
-            // 発話中の無音は語尾の余韻として保持
             m_utterance.append(frame);
-            m_silenceMs += kFrameMs;
+            m_silenceMs += AppConfig::kSpeechFrameMs;
 
-            if (m_silenceMs >= kSilenceEndMs) {
-                if (m_voicedMs >= kMinVoicedMs) {
+            if (m_silenceMs >= AppConfig::kSpeechSilenceEndMs) {
+                if (m_voicedMs >= AppConfig::kSpeechMinVoicedMs) {
                     submitUtterance();
                 }
                 else {
-                    resetUtterance();   // 短すぎる雑音は捨てる
+                    resetUtterance();
                 }
             }
         }
-        // else: 無音が継続中で発話未開始 → 何もしない
     }
 
-    if (m_utterance.size() >= kMaxUtteranceBytes) {
+    const int maxUtteranceBytes = AppConfig::kAudioSampleRate * 2 * AppConfig::kSpeechMaxUtteranceMs / 1000;
+    if (m_utterance.size() >= maxUtteranceBytes) {
         submitUtterance();
     }
 }
